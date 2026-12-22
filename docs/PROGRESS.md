@@ -16,3 +16,16 @@ Biome, `.vscode` settings, `.gitignore`, `.nvmrc`. `pnpm lint` and `pnpm typeche
 - T02: branch protection may not be available on a private repo with a free GitHub plan.
 - T18: `create-next-app` may refuse the non-empty `apps/web`.
 - T24: the release bundle in `ENGINEERING.md` leaves out `packages/shared`, which the API will need.
+
+## T02 — CI pipeline (2026-12-22)
+
+**Done:** `.github/workflows/ci.yml` runs install, lint and typecheck on pull requests and pushes to `main`.
+
+**Decisions**
+- CI starts small: migrations arrive in T03, tests in T04, build in T10. No placeholder scripts.
+- Latest action majors (`checkout@v7`, `setup-node@v7`, `pnpm/action-setup@v6`) instead of `v4`.
+- Node version comes from `.nvmrc`, pnpm version from `package.json`.
+
+**Verified (2026-12-23, reported by the owner)**
+- The check on the T02 pull request is green.
+- A ruleset protecting `main` is saved in GitHub.

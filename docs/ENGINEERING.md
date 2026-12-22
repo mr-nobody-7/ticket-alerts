@@ -565,9 +565,9 @@ Size: S ≈ half a day, M ≈ 1 day, L ≈ 2 days of evening work.
 | ID | Ticket | Acceptance criteria | Size | Status |
 | --- | --- | --- | --- | --- |
 | T01 | Monorepo and tooling | pnpm workspace with `apps/web`, `apps/api`, `packages/shared`; strict tsconfig per package; Biome; `.vscode` settings; `pnpm lint` and `pnpm typecheck` pass on an empty project | S | Done |
-| T02 | CI pipeline | GitHub Actions on every PR: install, lint, typecheck, test, build, with a Postgres service; a PR shows a green check; `main` protected | S | Not started |
-| T03 | Database and schema | `docker-compose.dev.yml`; Prisma schema with the 9 tables; first migration; `prisma migrate dev` creates them; Prisma Studio opens | S | Not started |
-| T04 | Shared schemas | `@ta/shared` exports `WatchSpec`, `Option`, `Theatre` Zod schemas and types; defaults filled; invalid watches rejected with readable messages; unit tests | S | Not started |
+| T02 | CI pipeline | GitHub Actions on every PR: install, lint, typecheck; a PR shows a green check; `main` protected | S | Done |
+| T03 | Database and schema | `docker-compose.dev.yml`; Prisma schema with the 9 tables; first migration; `prisma migrate dev` creates them; Prisma Studio opens; CI gains a Postgres service and migration checks | S | Not started |
+| T04 | Shared schemas | `@ta/shared` exports `WatchSpec`, `Option`, `Theatre` Zod schemas and types; defaults filled; invalid watches rejected with readable messages; unit tests; CI runs `pnpm test` | S | Not started |
 
 ### M1 Core engine
 
@@ -583,7 +583,7 @@ Size: S ≈ half a day, M ≈ 1 day, L ≈ 2 days of evening work.
 
 | ID | Ticket | Acceptance criteria | Size | Status |
 | --- | --- | --- | --- | --- |
-| T10 | Express skeleton | Zod-validated config (bad env = refuses to start); error handler; `/api/health`; app factory used by Supertest | S | Not started |
+| T10 | Express skeleton | Zod-validated config (bad env = refuses to start); error handler; `/api/health`; app factory used by Supertest; CI runs `pnpm build` | S | Not started |
 | T11 | Sign-up, login, sessions | Bcrypt; access + refresh cookies; refresh rotation; reusing a revoked refresh token revokes all sessions; 429 after 20 attempts; route tests | L | Not started |
 | T12 | Change and reset password | Change keeps this session, signs out others; reset link single-use, 30 min; Brevo or server log; route tests | M | Not started |
 | T13 | Watch CRUD and status | All routes in the API spec; user B gets 404 for user A’s watch; delete cascades seen shows and date states; route tests | M | Not started |
@@ -647,33 +647,36 @@ Tests use a fixture builder (`test/fixtures.ts`) that produces pages with the sa
 ### CI workflow (`.github/workflows/ci.yml`)
 
 ```yaml
+# Checks every pull request and every push to main, so main stays deployable.
+# Database, test and build steps are added by the tickets that introduce them (T03, T04, T10).
 name: ci
-on: [pull_request, push]
+on:
+  pull_request:
+  push:
+    branches: [main]
 jobs:
   check:
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:16
-        env: { POSTGRES_USER: ta, POSTGRES_PASSWORD: ta, POSTGRES_DB: ta_test }
-        ports: ["5432:5432"]
-        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
-    env:
-      DATABASE_URL: postgresql://ta:ta@localhost:5432/ta_test
-      JWT_SECRET: ci-secret-ci-secret-ci-secret-ci-secret
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 24, cache: pnpm }
+      - uses: actions/checkout@v7
+      # pnpm comes first: setup-node needs it to find the cache. Version: package.json.
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm typecheck
-      - run: pnpm --filter api exec prisma migrate deploy
-      - run: pnpm --filter api exec prisma migrate diff --from-migrations prisma/migrations --to-schema-datamodel prisma/schema.prisma --shadow-database-url "$DATABASE_URL" --exit-code
-      - run: pnpm test
-      - run: pnpm build
 ```
+
+The workflow grows with the code. These are added by the ticket named:
+
+- **T03:** a `postgres:16` service (user `ta`, password `ta`, database `ta_test`), `DATABASE_URL`, and after install:
+  - `pnpm --filter api exec prisma migrate deploy`
+  - `pnpm --filter api exec prisma migrate diff --from-migrations prisma/migrations --to-schema-datamodel prisma/schema.prisma --shadow-database-url "$DATABASE_URL" --exit-code`
+- **T04:** `pnpm test`
+- **T10:** `JWT_SECRET` (a dummy CI value) and `pnpm build`
 
 The `migrate diff --exit-code` step fails the build if someone edits `schema.prisma` without creating a migration.
 

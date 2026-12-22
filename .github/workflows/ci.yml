@@ -1,0 +1,21 @@
+# Checks every pull request and every push to main, so main stays deployable.
+# Database, test and build steps are added by the tickets that introduce them (T03, T04, T10).
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # pnpm comes first: setup-node needs it to find the cache. Version: package.json.
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
