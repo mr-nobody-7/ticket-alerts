@@ -13,17 +13,22 @@ const day = z
   .regex(/^\d{4}-\d{2}-\d{2}$/, "Date must look like 2026-12-26")
   .refine(isRealDay, "That date does not exist");
 
+// These end up in the address the server fetches, so only plain path characters are allowed.
+const pathPart = z
+  .string()
+  .regex(/^[A-Za-z0-9_-]*$/, "Only letters, numbers, - and _ are allowed here");
+
 const words = z.array(z.string().trim().min(1)).default([]);
 
 export const Theatre = z.object({
-  code: z.string().trim().min(1, "Theatre code is required"),
+  code: pathPart.min(1, "Theatre code is required"),
   name: z.string().trim().min(1, "Theatre name is required"),
-  slug: z.string().default(""),
+  slug: pathPart.default(""),
 });
 
 // One language and format of a movie. Each has its own event code and its own page.
 export const MovieFormat = z.object({
-  eventCode: z.string().min(1),
+  eventCode: pathPart.min(1),
   language: z.string().default(""),
   format: z.string().default(""),
 });
@@ -31,8 +36,8 @@ export const MovieFormat = z.object({
 export const Movie = z.object({
   title: z.string().trim().min(1, "Movie title is required"),
   group: z.string().default(""),
-  eventCode: z.string().default(""),
-  slug: z.string().default(""),
+  eventCode: pathPart.default(""),
+  slug: pathPart.default(""),
   formats: z.array(MovieFormat).default([]),
 });
 
@@ -59,7 +64,7 @@ export const WatchSpec = z
   .object({
     name: z.string().trim().min(1, "Give the watch a name").max(120, "Name is too long"),
     site: z.enum(["bookmyshow", "generic"]).default("bookmyshow"),
-    city: z.string().trim().toLowerCase().default("hyderabad"),
+    city: pathPart.toLowerCase().default("hyderabad"),
     movie: Movie.nullable().default(null),
     theatres: z.array(Theatre).max(15, "Pick at most 15 theatres").default([]),
     dates: z.array(day).max(14, "Pick at most 14 dates").default([]),

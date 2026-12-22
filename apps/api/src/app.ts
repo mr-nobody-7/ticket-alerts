@@ -6,12 +6,15 @@ import type { SendResetMail } from "./auth/mail.js";
 import { authRoutes } from "./auth/routes.js";
 import type { Config } from "./config.js";
 import { errorHandler } from "./errors.js";
+import { watchRoutes } from "./routes/watches.js";
 
 export type Deps = {
   config: Config;
   db: PrismaClient;
   /** Replaced in tests; the real one is built from config. */
   sendResetMail?: SendResetMail;
+  /** Makes a watch's pages due now. Provided by the worker. */
+  checkNow?: (watchId: string) => void;
 };
 
 export function createApp(deps: Deps) {
@@ -29,6 +32,7 @@ export function createApp(deps: Deps) {
   });
 
   app.use("/api/auth", authRoutes(deps));
+  app.use("/api/watches", watchRoutes(deps));
 
   app.use("/api", (_req, res) => {
     res.status(404).json({ error: "Not found" });

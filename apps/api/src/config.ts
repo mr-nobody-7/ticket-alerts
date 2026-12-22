@@ -12,6 +12,7 @@ const Env = z.object({
     .enum(["true", "false"])
     .default("false")
     .transform((v) => v === "true"),
+  BMS_BASE: z.url().default("https://in.bookmyshow.com"),
   // Optional. Without both, password-reset links go to the server log.
   BREVO_API_KEY: z.string().optional(),
   MAIL_FROM: z.email().optional(),
