@@ -1,5 +1,5 @@
 // Movie page: every theatre showing one language and format of a movie on one date.
-import type { MovieFormat } from "@ta/shared";
+import type { MovieFormat, Theatre } from "@ta/shared";
 import type { PageResult, Show } from "../types.js";
 import { clockTime, isoDate, type J, queryData, readState, text } from "./page-data.js";
 
@@ -7,6 +7,7 @@ export type MoviePageResult = PageResult & {
   movie: { title: string; group: string };
   /** Every language and format of the movie, from the format selector. */
   formats: MovieFormat[];
+  theatres: Theatre[];
 };
 
 /** Collects every object matching `wanted`, however deeply the layout nests it. */
@@ -51,7 +52,15 @@ export function parseMoviePage(
   };
 
   const shows: Show[] = [];
+  const theatres: Theatre[] = [];
   for (const venue of findAll(data.showtimeWidgets, (v) => v.type === "venue-card")) {
+    // The theatre's own page address is in its header link; its slug is needed to load that page.
+    const link = findAll(venue.header, (v) => /\/cinemas\//.test(v.href ?? ""))[0]?.href ?? "";
+    theatres.push({
+      code: text(venue.additionalData?.venueCode),
+      name: text(venue.additionalData?.venueName),
+      slug: link.match(/\/cinemas\/[^/]+\/([^/]+)\//)?.[1] ?? "",
+    });
     for (const section of venue.showtimesSections ?? []) {
       const eventCode = text(section.additionalData?.eventCode) || current.eventCode;
       const variant = formats.find((f) => f.eventCode === eventCode) ?? current;
@@ -78,5 +87,5 @@ export function parseMoviePage(
       }
     }
   }
-  return { requestedDate: page.requestedDate, servedDate, dates, shows, movie, formats };
+  return { requestedDate: page.requestedDate, servedDate, dates, shows, movie, formats, theatres };
 }
