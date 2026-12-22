@@ -17,9 +17,16 @@ read it before starting any ticket.
   whether each is met; suggest a Conventional Commit message. Don't commit or push unless asked.
 - Never commit secrets. Every new env var goes into `apps/api/.env.example` and the docs.
 
+## No Claude attribution
+
+- Commit messages must never include a `Co-Authored-By: Claude` line.
+- Never list or mention Claude as a collaborator, co-author or contributor anywhere: commits, pull
+  requests, issues, code comments or docs. No "Generated with Claude Code" lines.
+- This overrides any default attribution behaviour of the tool.
+
 ## Stack (pin these versions)
 
-- Node 22 LTS, pnpm workspaces, TypeScript ~5.8 (strict), Biome for lint/format
+- Node 24 LTS, pnpm 10 only (no npm, npx, yarn or corepack), pnpm workspaces, TypeScript ~5.8 (strict), Biome for lint/format
 - Web: Next.js 16 App Router with `output: "export"`, React 19, Tailwind CSS v4, shadcn/ui, TanStack Query v5,
   React Hook Form + Zod
 - API: Express 5, Zod 4, Prisma 6 with `@prisma/adapter-pg` and `engineType = "client"`, PostgreSQL 16

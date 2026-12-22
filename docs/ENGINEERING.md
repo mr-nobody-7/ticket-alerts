@@ -135,7 +135,7 @@ The stack matches the resume: Next.js, TypeScript, shadcn/ui, TanStack Query, Ex
 | Layer | Choice | Notes |
 | --- | --- | --- |
 | Language | TypeScript 5.8, strict | One language across web, API and shared code |
-| Runtime | Node.js 22 LTS | Same version locally, in CI and on the server |
+| Runtime | Node.js 24 LTS | Same version locally, in CI and on the server |
 | Package manager | pnpm workspaces | One install, shared lockfile |
 | Web | Next.js 16 (App Router, `output: "export"`), React 19 | Client components; no server rendering needed |
 | UI | shadcn/ui on Tailwind CSS v4, lucide-react icons | Components copied into the repo and owned by us |
@@ -374,8 +374,8 @@ One command (`pnpm dev`) runs the API with hot reload on port 3100 and the Next.
 | Tool | Version | Install |
 | --- | --- | --- |
 | Git | any recent | git-scm.com |
-| Node.js | 22 LTS | fnm or nvm, then `fnm install 22` |
-| pnpm | 10 | `corepack enable && corepack prepare pnpm@latest --activate` |
+| Node.js | 24 LTS | fnm or nvm, then `nvm install 24` (or `fnm install 24`) |
+| pnpm | 10 | `curl -fsSL https://get.pnpm.io/install.sh \| env PNPM_VERSION=10.32.1 sh -` |
 | Docker Desktop | any recent | Free for personal use; runs Postgres. Alternative: install PostgreSQL 16 directly |
 | VS Code | any recent | code.visualstudio.com |
 | ntfy app | Play Store | To receive test alerts on your phone |
@@ -394,7 +394,7 @@ Commit `.vscode/extensions.json` with these as recommendations, and `.vscode/set
 ### First-time setup
 
 1. Create the repo on GitHub (`ticket-alerts`, private until you’re ready to show it), clone it, open the folder in VS Code.
-2. Create the workspace: root `package.json`, `pnpm-workspace.yaml` (`apps/*`, `packages/*`), `biome.json`, `.gitignore`, `.nvmrc` with `22`.
+2. Create the workspace: root `package.json`, `pnpm-workspace.yaml` (`apps/*`, `packages/*`), `biome.json`, `.gitignore`, `.nvmrc` with `24`.
 3. Start Postgres:
 
    ```
@@ -463,8 +463,8 @@ The shadcn MCP server lets the coding assistant in VS Code (GitHub Copilot) or C
 {
   "servers": {
     "shadcn": {
-      "command": "npx",
-      "args": ["shadcn@latest", "mcp"]
+      "command": "pnpm",
+      "args": ["dlx", "shadcn@latest", "mcp"]
     }
   }
 }
@@ -564,7 +564,7 @@ Size: S ≈ half a day, M ≈ 1 day, L ≈ 2 days of evening work.
 
 | ID | Ticket | Acceptance criteria | Size | Status |
 | --- | --- | --- | --- | --- |
-| T01 | Monorepo and tooling | pnpm workspace with `apps/web`, `apps/api`, `packages/shared`; strict tsconfig per package; Biome; `.vscode` settings; `pnpm lint` and `pnpm typecheck` pass on an empty project | S | Not started |
+| T01 | Monorepo and tooling | pnpm workspace with `apps/web`, `apps/api`, `packages/shared`; strict tsconfig per package; Biome; `.vscode` settings; `pnpm lint` and `pnpm typecheck` pass on an empty project | S | Done |
 | T02 | CI pipeline | GitHub Actions on every PR: install, lint, typecheck, test, build, with a Postgres service; a PR shows a green check; `main` protected | S | Not started |
 | T03 | Database and schema | `docker-compose.dev.yml`; Prisma schema with the 9 tables; first migration; `prisma migrate dev` creates them; Prisma Studio opens | S | Not started |
 | T04 | Shared schemas | `@ta/shared` exports `WatchSpec`, `Option`, `Theatre` Zod schemas and types; defaults filled; invalid watches rejected with readable messages; unit tests | S | Not started |
@@ -665,7 +665,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: pnpm }
+        with: { node-version: 24, cache: pnpm }
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm typecheck
@@ -699,7 +699,7 @@ V2 replaces v1 on the existing Oracle server: GitHub Actions builds a release bu
 
 ### What `install.sh` does
 
-- **First run only:** installs Node 22 (NodeSource), pnpm, PostgreSQL 16 and Caddy; creates database `ticket_alerts` with its own user and a random password; writes `/etc/ticket-alerts.env` (mode 600) with `DATABASE_URL`, a random `JWT_SECRET`, fresh VAPID keys, `APP_URL`, `NODE_ENV=production`, `WEB_DIR`; adds a nightly backup cron.
+- **First run only:** installs Node 24 (NodeSource), pnpm, PostgreSQL 16 and Caddy; creates database `ticket_alerts` with its own user and a random password; writes `/etc/ticket-alerts.env` (mode 600) with `DATABASE_URL`, a random `JWT_SECRET`, fresh VAPID keys, `APP_URL`, `NODE_ENV=production`, `WEB_DIR`; adds a nightly backup cron.
 - **Every run:**
   1. Downloads the release into `/opt/ticket-alerts/releases/<tag>` and runs `pnpm install --prod --frozen-lockfile`.
   2. Runs `prisma migrate deploy` (only new migrations apply; existing data stays).
