@@ -565,7 +565,7 @@ Size: S ≈ half a day, M ≈ 1 day, L ≈ 2 days of evening work.
 | ID | Ticket | Acceptance criteria | Size | Status |
 | --- | --- | --- | --- | --- |
 | T01 | Monorepo and tooling | pnpm workspace with `apps/web`, `apps/api`, `packages/shared`; strict tsconfig per package; Biome; `.vscode` settings; `pnpm lint` and `pnpm typecheck` pass on an empty project | S | Done |
-| T02 | CI pipeline | GitHub Actions on every PR: install, lint, typecheck; a PR shows a green check; `main` protected | S | In progress |
+| T02 | CI pipeline | GitHub Actions on every PR: install, lint, typecheck; a PR shows a green check; `main` protected | S | Done |
 | T03 | Database and schema | `docker-compose.dev.yml`; Prisma schema with the 9 tables; first migration; `prisma migrate dev` creates them; Prisma Studio opens; CI gains a Postgres service and migration checks | S | Not started |
 | T04 | Shared schemas | `@ta/shared` exports `WatchSpec`, `Option`, `Theatre` Zod schemas and types; defaults filled; invalid watches rejected with readable messages; unit tests; CI runs `pnpm test` | S | Not started |
 

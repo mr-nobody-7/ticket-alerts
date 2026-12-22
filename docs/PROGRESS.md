@@ -26,6 +26,6 @@ Biome, `.vscode` settings, `.gitignore`, `.nvmrc`. `pnpm lint` and `pnpm typeche
 - Latest action majors (`checkout@v7`, `setup-node@v7`, `pnpm/action-setup@v6`) instead of `v4`.
 - Node version comes from `.nvmrc`, pnpm version from `package.json`.
 
-**Open**
-- A green check on a PR is not yet seen.
-- Protecting `main` is a manual step in GitHub settings.
+**Verified (2026-12-23, reported by the owner)**
+- The check on the T02 pull request is green.
+- A ruleset protecting `main` is saved in GitHub.
