@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Installs a release on an Ubuntu 24.04 server, or goes back to the previous one.
-#   sudo DOMAIN=alerts.example.com ./install.sh v2.0.0    first install
-#   sudo ./install.sh v2.0.1                              update
-#   sudo ./install.sh --rollback
+#   sudo DOMAIN=alerts.example.com bash install.sh v2.0.0    first install
+#   sudo bash install.sh v2.0.1                              update
+#   sudo bash install.sh --rollback
 set -euo pipefail
 
 REPO=${REPO:-mr-nobody-7/ticket-alerts}
@@ -59,7 +59,11 @@ first_run() {
     "https://dl.cloudsmith.io/public/caddy/stable/deb/debian any-version main"
   apt-get update
   apt-get install -y nodejs postgresql-16 caddy
-  npm install --global "pnpm@$PNPM_VERSION"
+  local arch=x64
+  [[ $(uname -m) == aarch64 ]] && arch=arm64
+  curl -fsSL -o /usr/local/bin/pnpm \
+    "https://github.com/pnpm/pnpm/releases/download/v$PNPM_VERSION/pnpm-linux-$arch"
+  chmod 755 /usr/local/bin/pnpm
 
   id ticket-alerts >/dev/null 2>&1 || useradd --system --home "$ROOT" ticket-alerts
   install -d -m 755 "$ROOT/releases"

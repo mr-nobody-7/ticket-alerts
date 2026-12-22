@@ -62,7 +62,7 @@ function pagesFor({ spec }: PlannedWatch, ctx: PlanContext): Page[] {
       kind: "movie" as const,
       url: moviePageUrl(ctx.base, { city, slug: movie.slug, eventCode, date }),
       date,
-      scope: `movie:${eventCode}`,
+      scope: `movie:${city}:${eventCode}`,
     })),
   );
 }

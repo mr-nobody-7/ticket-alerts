@@ -88,10 +88,10 @@ Pushing a tag such as `v2.0.0` builds a release. On an Ubuntu 24.04 server, down
 and run:
 
 ```bash
-sudo DOMAIN=alerts.example.com ./install.sh v2.0.0
+sudo DOMAIN=alerts.example.com bash install.sh v2.0.0
 ```
 
-Later releases use `sudo ./install.sh v2.0.1`; `sudo ./install.sh --rollback` goes back.
+Later releases use `sudo bash install.sh v2.0.1`; `sudo bash install.sh --rollback` goes back.
 
 ## Testing approach
 

@@ -127,6 +127,8 @@ export function editorRoutes({ config, pages }: Deps & { pages: PageLoader }) {
           for (const show of loaded.result.shows) {
             const verdict = matchShow(show, spec);
             const full = verdict.matched && !hasSeats(show, spec);
+            // Two screens can share a time; show the one with the most seats, as alerts do.
+            if ((shows.get(showKey(show))?.avail ?? -1) >= show.avail) continue;
             shows.set(showKey(show), {
               ...show,
               matched: verdict.matched && !full,

@@ -145,6 +145,16 @@ describe("preview", () => {
     expect(site.hits).toHaveLength(2);
   });
 
+  it("shows the open screen when a sold-out one shares its time", async () => {
+    const movies = [{ ...show, shows: [{ time: "09:30" }, { time: "09:30", avail: 0 }] }];
+    site.pages.set(
+      path(venuePageUrl(real, { ...venue, date: today })),
+      theatrePage({ date: today, movies }),
+    );
+    const res = await (await agent()).post("/api/preview").send({ ...spec, dates: [today] });
+    expect(res.body.shows).toMatchObject([{ time: "09:30", matched: true }]);
+  });
+
   it("reports a page that cannot be read", async () => {
     const res = await (await agent()).post("/api/preview").send(spec).expect(200);
     expect(res.body.pages[0]).toMatchObject({
