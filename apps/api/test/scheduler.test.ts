@@ -3,7 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { istDate } from "../src/core/dates.js";
 import { venuePageUrl } from "../src/core/links.js";
 import { createPageLoader } from "../src/pages.js";
-import { createNotifier } from "../src/worker/notify.js";
+import { createNotify } from "../src/worker/notify.js";
 import { createScheduler } from "../src/worker/scheduler.js";
 import { emptyDb } from "./db.js";
 import { startFakeSite } from "./fake-bms.js";
@@ -45,7 +45,7 @@ async function setup() {
   const scheduler = createScheduler({
     db,
     pages: createPageLoader({ ...config, FETCH_MODE: "fetch" }),
-    notify: createNotifier(db),
+    notify: createNotify(db, async () => {}),
     base: site.url,
     failAlertAfter: 3,
     now: () => clock,

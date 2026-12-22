@@ -64,7 +64,10 @@ export function createScheduler(options: SchedulerOptions) {
       if (loaded.kind === "movie") {
         discovered.set(target.scope.slice("movie:".length), loaded.result.formats);
       }
-      await onPage(target, loaded, watches);
+      // A problem in our own processing is not the page's fault, so it does not count against it.
+      await onPage(target, loaded, watches).catch((error) =>
+        console.error(`Could not process ${key}:`, error),
+      );
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       console.error(`Check failed for ${key}: ${message}`);

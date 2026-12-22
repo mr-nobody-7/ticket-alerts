@@ -1,5 +1,5 @@
-// Every alert goes through here, so each one is kept in the history.
-import type { PrismaClient } from "@prisma/client";
+// Every alert is stored first and then delivered, so the history shows even failed deliveries.
+import type { Alert, PrismaClient } from "@prisma/client";
 
 export type Message = {
   userId: string;
@@ -10,10 +10,11 @@ export type Message = {
   url: string | null;
 };
 
+export type Deliver = (alert: Alert) => Promise<void>;
 export type Notify = (message: Message) => Promise<void>;
 
-export const createNotifier =
-  (db: PrismaClient): Notify =>
+export const createNotify =
+  (db: PrismaClient, deliver: Deliver): Notify =>
   async (message) => {
-    await db.alert.create({ data: message });
+    await deliver(await db.alert.create({ data: message }));
   };
