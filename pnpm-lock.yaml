@@ -26,6 +26,9 @@ importers:
       '@ta/shared':
         specifier: workspace:*
         version: link:../../packages/shared
+      impit:
+        specifier: 0.14.10
+        version: 0.14.10
       pg:
         specifier: 8.23.1
         version: 8.23.1
@@ -36,9 +39,12 @@ importers:
       prisma:
         specifier: 6.19.3
         version: 6.19.3(typescript@5.8.3)
+      tsx:
+        specifier: 4.23.16
+        version: 4.23.16
       vitest:
         specifier: 3.2.7
-        version: 3.2.7(@types/node@24.19.5)(jiti@2.7.0)
+        version: 3.2.7(@types/node@24.19.5)(jiti@2.7.0)(tsx@4.23.16)
 
   apps/web: {}
 
@@ -50,7 +56,7 @@ importers:
     devDependencies:
       vitest:
         specifier: 3.2.7
-        version: 3.2.7(@types/node@24.19.5)(jiti@2.7.0)
+        version: 3.2.7(@types/node@24.19.5)(jiti@2.7.0)(tsx@4.23.16)
 
 packages:
 
@@ -623,6 +629,62 @@ packages:
     resolution: {integrity: sha512-L5bGsVkxJbJgdnwyuheIunkGatUF/zssUoxxjACCseZYAVbaqdh9Tsmmlkl8vYan09H7sbvKt4pS8GqKLBrEzA==}
     hasBin: true
 
+  impit-darwin-arm64@0.14.10:
+    resolution: {integrity: sha512-GiiicKOq0cYzAUTLgxvcfOt9WdQ5RH0FQUdQE99BjxqDFyBO9LIHHWDzZHxXsge/S24JZIGASXy54w7iDB40Cg==}
+    engines: {node: '>= 10'}
+    cpu: [arm64]
+    os: [darwin]
+
+  impit-darwin-x64@0.14.10:
+    resolution: {integrity: sha512-CreSnstF/ZUwcG8ZDxq5QzfCEIKy47KyQNVTFnOsaVUr9fdECOpheZbWa4R2f/U58hATWmR3XwPNqS67RwaRBQ==}
+    engines: {node: '>= 10'}
+    cpu: [x64]
+    os: [darwin]
+
+  impit-linux-arm64-gnu@0.14.10:
+    resolution: {integrity: sha512-AUjwju9/DmuzdhINaptU74O7ED3GxxodnsJ1WZ/E0YIwoZDlDHERN7ulPoA1N88dPRpKaa3Jo1a9DK7K9l4ApQ==}
+    engines: {node: '>= 10'}
+    cpu: [arm64]
+    os: [linux]
+    libc: [glibc]
+
+  impit-linux-arm64-musl@0.14.10:
+    resolution: {integrity: sha512-cN+S4bF3b/ava9aUjXTneT6M3zUcpiuojl2huLyy0viGxxiJPxCj8DOvZWPaHMcKddkoPE7c3K55Ti1amkqpKQ==}
+    engines: {node: '>= 10'}
+    cpu: [arm64]
+    os: [linux]
+    libc: [musl]
+
+  impit-linux-x64-gnu@0.14.10:
+    resolution: {integrity: sha512-QbV+rcRx/I0q08qi6pgKVhapiROjN1pDKM9XSOv12m/d0CXWHvYEp/j8xZ9JOto3hldB0Ure5Xuljc7QDxQl9A==}
+    engines: {node: '>= 10'}
+    cpu: [x64]
+    os: [linux]
+    libc: [glibc]
+
+  impit-linux-x64-musl@0.14.10:
+    resolution: {integrity: sha512-NODpMp7jbpwcx4jcgt985k94AThQhas0zFpVAwZILKoBqb5TIEy0fZoCOkR4FV0Q2svbcWMH40Y14lH/+Aw73A==}
+    engines: {node: '>= 10'}
+    cpu: [x64]
+    os: [linux]
+    libc: [musl]
+
+  impit-win32-arm64-msvc@0.14.10:
+    resolution: {integrity: sha512-mwGb7BNWukJr3xA1/8UjuyTpvhEXGSKtowcOWElxR+l/UOS1NNxj+jxWEwRgB1W2qQgec0GZ3isdWlJ/bUKZhw==}
+    engines: {node: '>= 10'}
+    cpu: [arm64]
+    os: [win32]
+
+  impit-win32-x64-msvc@0.14.10:
+    resolution: {integrity: sha512-8YttCSpBcXzzyvZFTPJ6J3RaXgVLcAxl/qGSXN+ZZyaKjAo0ur8CPhdhwVlAtRTmnGBQkKdCjvVOWblHOtch2Q==}
+    engines: {node: '>= 10'}
+    cpu: [x64]
+    os: [win32]
+
+  impit@0.14.10:
+    resolution: {integrity: sha512-tQ/pJy8M1e0111+4F8tNgvlUjYTOAHzqF6hDnTJhoLPWBNFUXYo7a5gxhaJl3QuwiR0X3OmKXDZfhQyhPE9Fqg==}
+    engines: {node: '>= 20'}
+
   jiti@2.7.0:
     resolution: {integrity: sha512-AC/7JofJvZGrrneWNaEnJeOLUx+JlGt7tNa0wZiRPT4MY1wmfKjt2+6O2p2uz2+skll8OZZmJMNqeke7kKbNgQ==}
     hasBin: true
@@ -803,6 +865,11 @@ packages:
   tinyspy@4.0.6:
     resolution: {integrity: sha512-u8KszXvGfU68hVcZpRHKG28T0krMuv2G5nDhiHaMLen/gIuFEgIJhaJuO69qjnXg5paSrbPMFfx3brNuN8eVSg==}
     engines: {node: '>=14.0.0'}
+
+  tsx@4.23.16:
+    resolution: {integrity: sha512-AdAQF29QXfohymtFo7DAJVTfkiWrfPNVxlfs0vrS9Sly/FZfPBJRG308k51LNHY6lxPCdjIlxKwCGVY2kyqmKA==}
+    engines: {node: '>=18.0.0'}
+    hasBin: true
 
   typescript@5.8.3:
     resolution: {integrity: sha512-p1diW6TqL9L07nNxvRMM7hMMw4c5XOo/1ibL4aAIGmSAt9slTE1Xgw5KWuof2uTOvCg9BY7ZRi+GaF+7sfgPeQ==}
@@ -1170,13 +1237,13 @@ snapshots:
       chai: 5.3.3
       tinyrainbow: 2.0.0
 
-  '@vitest/mocker@3.2.7(vite@7.3.8(@types/node@24.19.5)(jiti@2.7.0))':
+  '@vitest/mocker@3.2.7(vite@7.3.8(@types/node@24.19.5)(jiti@2.7.0)(tsx@4.23.16))':
     dependencies:
       '@vitest/spy': 3.2.7
       estree-walker: 3.0.3
       magic-string: 0.30.21
     optionalDependencies:
-      vite: 7.3.8(@types/node@24.19.5)(jiti@2.7.0)
+      vite: 7.3.8(@types/node@24.19.5)(jiti@2.7.0)(tsx@4.23.16)
 
   '@vitest/pretty-format@3.2.7':
     dependencies:
@@ -1328,6 +1395,41 @@ snapshots:
       node-fetch-native: 1.6.7
       nypm: 0.6.12
       pathe: 2.0.3
+
+  impit-darwin-arm64@0.14.10:
+    optional: true
+
+  impit-darwin-x64@0.14.10:
+    optional: true
+
+  impit-linux-arm64-gnu@0.14.10:
+    optional: true
+
+  impit-linux-arm64-musl@0.14.10:
+    optional: true
+
+  impit-linux-x64-gnu@0.14.10:
+    optional: true
+
+  impit-linux-x64-musl@0.14.10:
+    optional: true
+
+  impit-win32-arm64-msvc@0.14.10:
+    optional: true
+
+  impit-win32-x64-msvc@0.14.10:
+    optional: true
+
+  impit@0.14.10:
+    optionalDependencies:
+      impit-darwin-arm64: 0.14.10
+      impit-darwin-x64: 0.14.10
+      impit-linux-arm64-gnu: 0.14.10
+      impit-linux-arm64-musl: 0.14.10
+      impit-linux-x64-gnu: 0.14.10
+      impit-linux-x64-musl: 0.14.10
+      impit-win32-arm64-msvc: 0.14.10
+      impit-win32-x64-msvc: 0.14.10
 
   jiti@2.7.0: {}
 
@@ -1503,17 +1605,23 @@ snapshots:
 
   tinyspy@4.0.6: {}
 
+  tsx@4.23.16:
+    dependencies:
+      esbuild: 0.28.2
+    optionalDependencies:
+      fsevents: 2.3.3
+
   typescript@5.8.3: {}
 
   undici-types@7.24.6: {}
 
-  vite-node@3.2.4(@types/node@24.19.5)(jiti@2.7.0):
+  vite-node@3.2.4(@types/node@24.19.5)(jiti@2.7.0)(tsx@4.23.16):
     dependencies:
       cac: 6.7.14
       debug: 4.4.3
       es-module-lexer: 1.7.0
       pathe: 2.0.3
-      vite: 7.3.8(@types/node@24.19.5)(jiti@2.7.0)
+      vite: 7.3.8(@types/node@24.19.5)(jiti@2.7.0)(tsx@4.23.16)
     transitivePeerDependencies:
       - '@types/node'
       - jiti
@@ -1528,7 +1636,7 @@ snapshots:
       - tsx
       - yaml
 
-  vite@7.3.8(@types/node@24.19.5)(jiti@2.7.0):
+  vite@7.3.8(@types/node@24.19.5)(jiti@2.7.0)(tsx@4.23.16):
     dependencies:
       esbuild: 0.28.2
       fdir: 6.5.0(picomatch@4.0.7)
@@ -1540,12 +1648,13 @@ snapshots:
       '@types/node': 24.19.5
       fsevents: 2.3.3
       jiti: 2.7.0
+      tsx: 4.23.16
 
-  vitest@3.2.7(@types/node@24.19.5)(jiti@2.7.0):
+  vitest@3.2.7(@types/node@24.19.5)(jiti@2.7.0)(tsx@4.23.16):
     dependencies:
       '@types/chai': 5.2.3
       '@vitest/expect': 3.2.7
-      '@vitest/mocker': 3.2.7(vite@7.3.8(@types/node@24.19.5)(jiti@2.7.0))
+      '@vitest/mocker': 3.2.7(vite@7.3.8(@types/node@24.19.5)(jiti@2.7.0)(tsx@4.23.16))
       '@vitest/pretty-format': 3.2.7
       '@vitest/runner': 3.2.7
       '@vitest/snapshot': 3.2.7
@@ -1563,8 +1672,8 @@ snapshots:
       tinyglobby: 0.2.17
       tinypool: 1.1.1
       tinyrainbow: 2.0.0
-      vite: 7.3.8(@types/node@24.19.5)(jiti@2.7.0)
-      vite-node: 3.2.4(@types/node@24.19.5)(jiti@2.7.0)
+      vite: 7.3.8(@types/node@24.19.5)(jiti@2.7.0)(tsx@4.23.16)
+      vite-node: 3.2.4(@types/node@24.19.5)(jiti@2.7.0)(tsx@4.23.16)
       why-is-node-running: 2.3.0
     optionalDependencies:
       '@types/node': 24.19.5
