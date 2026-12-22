@@ -66,3 +66,89 @@ export function theatrePage(p: {
     },
   });
 }
+
+export function moviePage(p: {
+  title: string;
+  group?: string;
+  date: string;
+  dates?: Record<string, boolean>;
+  eventCode: string;
+  formats: { eventCode: string; language: string; format: string }[];
+  venues: { code: string; name: string; shows: FixtureShow[] }[];
+}) {
+  const current = p.formats.find((f) => f.eventCode === p.eventCode);
+  return page({
+    showtimesFunctionalApi: {
+      queries: {
+        [`fetchPrimaryDynamic-${p.eventCode}---${code(p.date)}-HYD-`]: {
+          data: {
+            metadata: {
+              analytics: {
+                event_group: p.group ?? "EG1",
+                language: current?.language,
+                format: current?.format,
+              },
+            },
+            data: {
+              header: { title: { text: p.title } },
+              additionalData: { dateCode: code(p.date), eventCode: p.eventCode },
+              topStickyWidgets: [
+                {
+                  type: "horizontal-block-list",
+                  data: Object.entries(p.dates ?? { [p.date]: true }).map(([day, open]) => ({
+                    id: code(day),
+                    styleId: open ? "date-default" : "date-disabled",
+                  })),
+                },
+              ],
+              bottomSheetData: {
+                "format-selector": {
+                  widgets: [
+                    {
+                      data: p.formats.map((f) => ({
+                        title: f.format,
+                        cta: {
+                          type: "formatSelector",
+                          additionalData: { eventCode: f.eventCode, language: f.language },
+                        },
+                      })),
+                    },
+                  ],
+                },
+              },
+              showtimeWidgets: [
+                {
+                  type: "groupList",
+                  data: [
+                    {
+                      type: "venueGroup",
+                      data: p.venues.map((v) => ({
+                        type: "venue-card",
+                        additionalData: { venueCode: v.code, venueName: v.name },
+                        showtimesSections: [
+                          {
+                            additionalData: { eventCode: p.eventCode },
+                            showtimes: v.shows.map((s) => ({
+                              screenAttr: s.screen ?? "",
+                              additionalData: {
+                                showDateCode: code(p.date),
+                                showTimeCode: s.time.replace(":", ""),
+                                showTime: s.time,
+                                availStatus: String(s.avail ?? 3),
+                                attributes: s.attributes ?? "",
+                              },
+                            })),
+                          },
+                        ],
+                      })),
+                    },
+                  ],
+                },
+              ],
+            },
+          },
+        },
+      },
+    },
+  });
+}
