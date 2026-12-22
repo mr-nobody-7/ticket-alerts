@@ -43,6 +43,27 @@ describe("watches", () => {
     await asha.get(`/api/watches/${id}`).expect(404);
   });
 
+  it("forgets old dates and word matches when an edit changes what is watched", async () => {
+    const { asha, id } = await setup();
+    await db.dateState.create({
+      data: { watchId: id, scope: "venue:SMPL", day: tomorrow, open: true },
+    });
+    await db.seenShow.create({
+      data: { watchId: id, showKey: "page", avail: 3, notified: true, data: {} },
+    });
+    const put = (body: object) => asha.put(`/api/watches/${id}`).send(body).expect(200);
+
+    await put({ ...spec, name: "Same pages" });
+    expect(await db.dateState.count()).toBe(1);
+
+    await put({ ...spec, theatres: [{ code: "OTHR", name: "Other" }] });
+    expect(await db.dateState.count()).toBe(0);
+
+    const generic = { url: "https://example.com", anyOf: ["sale"] };
+    await put({ name: "w", site: "generic", generic });
+    expect(await db.seenShow.count()).toBe(0);
+  });
+
   it("rejects an invalid watch with a readable message", async () => {
     const { asha } = await setup();
     const res = await asha

@@ -21,7 +21,9 @@ export async function enablePush(publicKey: string) {
 }
 
 export async function disablePush() {
-  const subscription = await currentSubscription();
+  // `ready` never settles if registration failed, which would block logging out.
+  const registration = await navigator.serviceWorker.getRegistration();
+  const subscription = await registration?.pushManager.getSubscription();
   if (!subscription) return;
   await api("/me/push/unsubscribe", "POST", { endpoint: subscription.endpoint });
   await subscription.unsubscribe();

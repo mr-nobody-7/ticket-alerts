@@ -49,11 +49,16 @@ function pagesFor({ spec }: PlannedWatch, ctx: PlanContext): Page[] {
   // A movie page lists every theatre, but only one language and format.
   const movie = spec.movie;
   if (!movie) return [];
-  const known = movie.formats.length > 0 ? movie.formats : ctx.discovered?.get(movie.eventCode);
-  const codes = known?.length ? known.map((f) => f.eventCode) : [movie.eventCode].filter(Boolean);
+  // Saved formats plus any that appeared since, such as an IMAX release added later.
+  const saved = movie.formats.map((f) => f.eventCode);
+  const found = [movie.eventCode, ...saved].flatMap(
+    (code) => ctx.discovered?.get(code)?.map((f) => f.eventCode) ?? [],
+  );
+  const known = [...new Set([...saved, ...found])];
+  const codes = known.length ? known : [movie.eventCode].filter(Boolean);
   return codes.flatMap((eventCode) =>
     dates.map((date) => ({
-      key: `bms|movie|${eventCode}|${date}`,
+      key: `bms|movie|${city}|${eventCode}|${date}`,
       kind: "movie" as const,
       url: moviePageUrl(ctx.base, { city, slug: movie.slug, eventCode, date }),
       date,

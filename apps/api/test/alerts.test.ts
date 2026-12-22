@@ -121,6 +121,12 @@ describe("alerts", () => {
     expect(await check()).toEqual([]);
   });
 
+  it("is not fooled by a sold-out screen at the same time", async () => {
+    open([{ time: "19:00" }, { time: "19:00", avail: 0 }]);
+    const { check } = await setup();
+    expect(await check()).toEqual(["1 show: Sample night"]);
+  });
+
   it("does not call a second theatre's first sighting an opening", async () => {
     closed();
     const theatres = [

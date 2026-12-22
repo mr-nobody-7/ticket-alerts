@@ -92,6 +92,8 @@ async function handle(tx: Tx, watch: Watch, target: Target, loaded: Loaded) {
     for (const show of loaded.result.shows) {
       if (!matchShow(show, spec).matched) continue;
       const key = showKey(show);
+      // Two screens can share a time; keep the one with the most seats.
+      if ((found.get(key)?.avail ?? -1) >= show.avail) continue;
       found.set(key, { key, avail: show.avail, qualifies: hasSeats(show, spec), data: show, show });
     }
   }
@@ -132,6 +134,7 @@ export function createProcessor(db: PrismaClient, deliver: Deliver) {
       return alerts;
     });
     queue = work;
-    for (const alert of await work) await deliver(alert);
+    for (const alert of await work)
+      await deliver(alert).catch((error) => console.error("Delivery failed:", error));
   };
 }

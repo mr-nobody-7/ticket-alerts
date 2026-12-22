@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { visibleText } from "../src/core/adapters/generic.js";
 import { createBudget } from "../src/core/budget.js";
 import { fetchPublicPage, isPrivateAddress } from "../src/public-url.js";
 
@@ -39,4 +40,13 @@ describe("private addresses", () => {
       await expect(fetchPublicPage(url)).rejects.toThrow(/private network|web addresses/);
     },
   );
+});
+
+describe("visibleText", () => {
+  it("strips a hostile page quickly", () => {
+    const started = Date.now();
+    for (const piece of ["<", "<script ", "<!--"]) visibleText(piece.repeat(200_000));
+    expect(Date.now() - started).toBeLessThan(2000);
+    expect(visibleText("a<script>x</script>b<!-- c -->d<p>e</p>")).toBe("a b d e");
+  });
 });
