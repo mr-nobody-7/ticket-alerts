@@ -121,6 +121,26 @@ describe("alerts", () => {
     expect(await check()).toEqual([]);
   });
 
+  it("does not call a second theatre's first sighting an opening", async () => {
+    closed();
+    const theatres = [
+      { code: "SMPL", name: "S", slug: "s" },
+      { code: "OTHR", name: "O", slug: "o" },
+    ];
+    const other = venuePageUrl("http://x", {
+      city: "hyderabad",
+      slug: "o",
+      code: "OTHR",
+      date: later,
+    });
+    // Only the first theatre's page exists on the first check.
+    const { check } = await setup({ theatres });
+    await check();
+
+    site.pages.set(new URL(other).pathname, theatrePage({ date: later, movies: movies([]) }));
+    expect(await check()).toEqual([]);
+  });
+
   it("does not call an already open date news on first sight", async () => {
     open([{ time: "19:00" }]);
     const { check } = await setup();

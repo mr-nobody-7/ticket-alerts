@@ -61,6 +61,26 @@ describe("resolve", () => {
     });
   });
 
+  it("returns choices that can be saved as a watch", async () => {
+    site.pages.set(path(venuePageUrl(real, { ...venue, date: today })), venueHtml);
+    const user = await agent();
+    const { body } = await user
+      .post("/api/resolve")
+      .send({ url: `${real}/cinemas/hyderabad/sample/buytickets/SMPL` })
+      .expect(200);
+    await user
+      .post("/api/watches")
+      .send({
+        name: "w",
+        city: body.city,
+        theatres: [body.theatre],
+        movie: body.moviesNow[0],
+        dates: [later],
+        options: [{}],
+      })
+      .expect(201);
+  });
+
   it("describes a movie link", async () => {
     const movie = { city: "hyderabad", slug: "sample-movie", eventCode: "ET1", date: today };
     site.pages.set(
