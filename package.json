@@ -9,8 +9,10 @@
     "prepare": "pnpm --filter @ta/shared build",
     "lint": "biome check .",
     "format": "biome check --write .",
-    "typecheck": "pnpm -r typecheck",
-    "test": "pnpm -r test"
+    "typecheck": "pnpm --filter @ta/shared build && pnpm -r typecheck",
+    "test": "pnpm --filter @ta/shared build && pnpm -r test",
+    "dev": "pnpm --filter @ta/shared build && pnpm -r --parallel dev",
+    "build": "pnpm -r build"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
