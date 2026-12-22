@@ -2,11 +2,17 @@
 import type { PrismaClient } from "@prisma/client";
 import cookieParser from "cookie-parser";
 import express from "express";
+import type { SendResetMail } from "./auth/mail.js";
 import { authRoutes } from "./auth/routes.js";
 import type { Config } from "./config.js";
 import { errorHandler } from "./errors.js";
 
-export type Deps = { config: Config; db: PrismaClient };
+export type Deps = {
+  config: Config;
+  db: PrismaClient;
+  /** Replaced in tests; the real one is built from config. */
+  sendResetMail?: SendResetMail;
+};
 
 export function createApp(deps: Deps) {
   const { db } = deps;
