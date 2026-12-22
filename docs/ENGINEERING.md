@@ -394,7 +394,7 @@ Commit `.vscode/extensions.json` with these as recommendations, and `.vscode/set
    docker compose -f docker-compose.dev.yml up -d
    ```
 
-   The compose file runs `postgres:16` on port 5432 with user `ta`, password `ta`, database `ticket_alerts`, and a named volume.
+   The compose file runs `postgres:16-alpine` on port 5432 with user `ta`, password `ta`, database `ticket_alerts`, and a named volume.
 4. Create `apps/api/.env` (never committed; `apps/api/.env.example` is committed):
 
    ```
@@ -530,6 +530,14 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_USER: ta, POSTGRES_PASSWORD: ta, POSTGRES_DB: ta_test }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://ta:ta@localhost:5432/ta_test
     steps:
       - uses: actions/checkout@v7
       # pnpm comes first: setup-node needs it to find the cache. Version: package.json.
@@ -541,6 +549,11 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm typecheck
+      - run: pnpm --filter api exec prisma migrate deploy
+      # Fails if schema.prisma changed without a migration. The shadow database is wiped, so it is separate.
+      - run: createdb ta_shadow
+        env: { PGHOST: localhost, PGUSER: ta, PGPASSWORD: ta }
+      - run: pnpm --filter api exec prisma migrate diff --from-migrations prisma/migrations --to-schema-datamodel prisma/schema.prisma --shadow-database-url postgresql://ta:ta@localhost:5432/ta_shadow --exit-code
 ```
 
 The `migrate diff --exit-code` step fails the build if someone edits `schema.prisma` without creating a migration.
