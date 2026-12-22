@@ -208,7 +208,7 @@ A watch is a nested document: movie, theatres, dates and a list of options, each
 ### Keys that make alerts idempotent
 
 - **Show key** = `site | venueCode | eventCode | YYYYMMDD | HH:MM`, for example `bookmyshow|ALUC|ET00526401|20261226|19:30`. `eventCode` already encodes the movie, language and format.
-- **Page key** = `bms | venue or movie | code | date`, for example `bms|venue|ALUC|2026-12-26`. Two watches needing the same page share one load.
+- **Page key** = `bms | venue | code | date` or `bms | movie | city | code | date`, for example `bms|venue|ALUC|2026-12-26`. Two watches needing the same page share one load.
 - **Scope** = `venue:<code>` or `movie:<eventCode>`. A date counts as open for a watch if any of its scopes reports it open.
 
 ## API specification
