@@ -7,8 +7,10 @@ import { authRoutes } from "./auth/routes.js";
 import type { Config } from "./config.js";
 import { errorHandler } from "./errors.js";
 import { createPageLoader, type PageLoader } from "./pages.js";
+import { accountRoutes } from "./routes/account.js";
 import { editorRoutes } from "./routes/editor.js";
 import { watchRoutes } from "./routes/watches.js";
+import type { SendPush } from "./worker/deliver.js";
 
 export type Deps = {
   config: Config;
@@ -19,6 +21,10 @@ export type Deps = {
   pages?: PageLoader;
   /** Makes a watch's pages due now. Provided by the worker. */
   checkNow?: (watchId: string) => void;
+  /** When the worker will next load a page. */
+  nextDueAt?: (key: string) => number | null;
+  /** Replaced in tests; null switches browser alerts off. */
+  sendPush?: SendPush | null;
 };
 
 export function createApp(deps: Deps) {
@@ -37,6 +43,7 @@ export function createApp(deps: Deps) {
 
   app.use("/api/auth", authRoutes(deps));
   app.use("/api/watches", watchRoutes(deps));
+  app.use("/api/me", accountRoutes(deps));
   app.use("/api", editorRoutes({ ...deps, pages: deps.pages ?? createPageLoader(deps.config) }));
 
   app.use("/api", (_req, res) => {

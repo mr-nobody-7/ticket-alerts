@@ -10,7 +10,7 @@ export type Message = {
   url: string | null;
 };
 
-export type Deliver = (alert: Alert) => Promise<void>;
+export type Deliver = (alert: Alert) => Promise<unknown>;
 export type Notify = (message: Message) => Promise<void>;
 
 export const createNotify =
