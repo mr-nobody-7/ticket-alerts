@@ -17,6 +17,13 @@ const Env = z.object({
   FETCH_MODE: z.enum(["impit", "fetch"]).default("impit"),
   // All page loads together, whoever asked for them.
   MAX_LOADS_PER_MIN: z.coerce.number().int().min(1).max(12).default(12),
+  // "false" runs the web API alone, so the worker could move to its own process.
+  RUN_WORKER: z
+    .enum(["true", "false"])
+    .default("true")
+    .transform((v) => v === "true"),
+  // Warn the owner after this many failures of one page in a row.
+  FAIL_ALERT_AFTER: z.coerce.number().int().min(1).default(5),
   // Optional. Without both, password-reset links go to the server log.
   BREVO_API_KEY: z.string().optional(),
   MAIL_FROM: z.email().optional(),
