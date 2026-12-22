@@ -1,0 +1,20 @@
+[Unit]
+Description=Ticket Alerts
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+User=ticket-alerts
+WorkingDirectory=/opt/ticket-alerts/current/apps/api
+EnvironmentFile=/etc/ticket-alerts.env
+ExecStart=/usr/bin/node dist/index.js
+Restart=always
+RestartSec=5
+MemoryMax=600M
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

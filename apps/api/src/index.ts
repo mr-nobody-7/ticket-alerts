@@ -26,7 +26,7 @@ const scheduler = createScheduler({
 });
 
 const { checkNow, nextDueAt } = scheduler;
-createApp({ config, db, pages, checkNow, nextDueAt }).listen(config.PORT, () => {
+createApp({ config, db, pages, checkNow, nextDueAt }).listen(config.PORT, config.HOST, () => {
   console.log(`API listening on http://localhost:${config.PORT}`);
   if (config.RUN_WORKER) scheduler.start();
 });
