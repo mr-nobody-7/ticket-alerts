@@ -10,7 +10,8 @@ export function Providers({ children }: { children: ReactNode }) {
     () => new QueryClient({ defaultOptions: { queries: { retry: 1, staleTime: 5000 } } }),
   );
   useEffect(() => {
-    void navigator.serviceWorker?.register("/sw.js");
+    // Without it the app still works; only browser alerts are unavailable.
+    navigator.serviceWorker?.register("/sw.js").catch(() => {});
   }, []);
   return (
     <QueryClientProvider client={client}>
