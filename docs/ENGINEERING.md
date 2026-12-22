@@ -1,17 +1,10 @@
 # Ticket Alerts — Engineering Docs
 
-Dec 22, 2026 · @Vivekananda Godi
-
 ## Overview
 
 Ticket Alerts v2 is a TypeScript rebuild of a working Python prototype: it watches BookMyShow pages and pushes a phone alert the moment shows matching a user’s combination of movie, theatre, date, format, language and time open for booking.
 
-This doc is the plan to build v2 properly on a local machine in VS Code, section by section, before any code is written. Read it top to bottom once; afterwards use the Build plan as the working checklist.
-
-| Version | Stack | Status |
-| --- | --- | --- |
-| v1 (prototype) | Python, FastAPI, SQLite, React (Vite) | Live on Oracle Cloud; watching real pages; source of the verified facts below |
-| v2 (this doc) | Next.js + shadcn/ui, Express 5, Prisma, PostgreSQL, TypeScript | Not started; a throwaway spike proved the parts work together |
+This document describes what the app does and how it is built.
 
 Facts carried over from v1, verified against live BookMyShow pages and an Oracle server in Hyderabad:
 
@@ -130,7 +123,7 @@ The phone only talks to Caddy; the worker is the only part that loads BookMyShow
 
 ## Tech stack and repository
 
-The stack matches the resume: Next.js, TypeScript, shadcn/ui, TanStack Query, Express 5, Zod, Prisma and PostgreSQL, in a pnpm monorepo.
+The stack is Next.js, TypeScript, shadcn/ui, TanStack Query, Express 5, Zod, Prisma and PostgreSQL, in a pnpm monorepo.
 
 | Layer | Choice | Notes |
 | --- | --- | --- |
@@ -453,35 +446,6 @@ Where each component is used:
 | Activity | Card, Badge, Separator |
 | Settings | Card, Form, Input, Switch (browser alerts), Button, Sonner toasts |
 
-### shadcn MCP server for the AI assistant
-
-The shadcn MCP server lets the coding assistant in VS Code (GitHub Copilot) or Claude Code browse, search and install shadcn components by plain request, so it adds the real component source instead of guessing it. It is free and needs no account; the default shadcn registry needs no configuration.
-
-**VS Code (GitHub Copilot):** commit `.vscode/mcp.json` (the top-level key is `servers`, not `mcpServers`), then open the file and click **Start** next to `shadcn`:
-
-```json
-{
-  "servers": {
-    "shadcn": {
-      "command": "pnpm",
-      "args": ["dlx", "shadcn@latest", "mcp"]
-    }
-  }
-}
-```
-
-**Claude Code:** run `pnpm dlx shadcn@latest mcp init --client claude` in `apps/web` (it writes `.mcp.json`), restart Claude Code, and check `/mcp` shows `Connected`.
-
-Prompts that fit this project:
-
-- “Add the button, card, badge, dialog and alert-dialog components”
-- “Show me the shadcn components for a searchable multi-select” (the theatre picker)
-- “Add the calendar and popover components for a date picker”
-
-Review every diff the assistant makes, as with any generated code: the components land in `components/ui/` and become your code.
-
-Source: [shadcn MCP server docs](https://ui.shadcn.com/docs/mcp), [MCP for registries](https://ui.shadcn.com/docs/registry/mcp).
-
 ### Useful scripts
 
 | Command | Does |
@@ -504,22 +468,7 @@ Keep `MAX_LOADS_PER_MIN=6` and the 2-minute interval while developing. For tests
 
 ## Development process
 
-Work happens in small branches, one ticket each, merged into `main` through a pull request that CI must pass; `main` is always deployable.
-
-### Git workflow
-
-1. Pick the next ticket from the Build plan and open a GitHub issue for it (title = ticket ID + name, body = its acceptance criteria as a checklist).
-2. Branch from `main`: `feat/T07-watch-crud`, `fix/T21-chip-select`, `docs/…`, `chore/…`.
-3. Commit in small steps with Conventional Commits:
-   - `feat(api): add watch CRUD routes`
-   - `test(core): cover midnight-wrapping time windows`
-   - `fix(web): select a format chip on first tap`
-4. Push and open a PR that links the issue (`Closes #12`). The PR template asks: what changed, how it was tested, screenshots for UI changes.
-5. CI runs lint, typecheck, tests and build. Review your own diff in the PR view before merging; it catches more than reading in the editor.
-6. Squash-merge, delete the branch, tick the ticket in this doc.
-7. Tag releases `v2.0.0`, `v2.1.0`; the deploy script installs a tag, not a random commit.
-
-Protect `main` in GitHub settings: require a PR and a passing CI check.
+Work happens in small branches, one feature each, merged into `main` through a pull request that CI must pass.
 
 ### Coding conventions
 
@@ -539,89 +488,13 @@ Protect `main` in GitHub settings: require a PR and a passing CI check.
 | Comments | Explain why, not what; each module starts with a one-paragraph header |
 | Secrets | Only in `.env` files that git ignores; `.env.example` lists every key |
 
-### Definition of done (every ticket)
+### Definition of done (every change)
 
 - [ ] Acceptance criteria met and checked by hand
 - [ ] Tests added or updated for logic changes
 - [ ] `pnpm lint`, `pnpm typecheck`, `pnpm test` pass locally and in CI
 - [ ] UI checked at 390 px wide, in light and dark mode
 - [ ] No new env var without an entry in `.env.example` and this doc
-
-## Build plan
-
-V2 ships in six milestones and 25 tickets, built in order: each milestone leaves something runnable, and the riskiest logic (parsing and matching) is built and tested first, before any UI.
-
-1. **M0 Foundations:** repo, tooling, CI, database
-2. **M1 Core engine:** pure, unit-tested parsing, matching and planning
-3. **M2 API and auth:** Express routes with route tests
-4. **M3 Worker and alerts:** polling, dedup, ntfy and Web Push
-5. **M4 Web app:** Next.js and shadcn/ui screens
-6. **M5 Ship:** deploy to Oracle, replace v1, write the README
-
-Size: S ≈ half a day, M ≈ 1 day, L ≈ 2 days of evening work.
-
-### M0 Foundations
-
-| ID | Ticket | Acceptance criteria | Size | Status |
-| --- | --- | --- | --- | --- |
-| T01 | Monorepo and tooling | pnpm workspace with `apps/web`, `apps/api`, `packages/shared`; strict tsconfig per package; Biome; `.vscode` settings; `pnpm lint` and `pnpm typecheck` pass on an empty project | S | Done |
-| T02 | CI pipeline | GitHub Actions on every PR: install, lint, typecheck; a PR shows a green check; `main` protected | S | Done |
-| T03 | Database and schema | `docker-compose.dev.yml`; Prisma schema with the 9 tables; first migration; `prisma migrate dev` creates them; Prisma Studio opens; CI gains a Postgres service and migration checks | S | Not started |
-| T04 | Shared schemas | `@ta/shared` exports `WatchSpec`, `Option`, `Theatre` Zod schemas and types; defaults filled; invalid watches rejected with readable messages; unit tests; CI runs `pnpm test` | S | Not started |
-
-### M1 Core engine
-
-| ID | Ticket | Acceptance criteria | Size | Status |
-| --- | --- | --- | --- | --- |
-| T05 | Theatre page adapter | Synthetic fixture builder; parses shows with all fields; open/closed dates; detects a redirected date; throws `ParseError` when the page has no data | M | Not started |
-| T06 | Movie page adapter and link parser | Parses theatres, shows, date strip and other formats; parses movie and theatre links with or without date and query string; unit tests | M | Not started |
-| T07 | Matcher | Tests for every condition: movie group, theatres, language, format any-of, must-have, exclude, time window incl. midnight wrap, OR between options | M | Not started |
-| T08 | Planner | Tests: theatres → page per theatre per date; movie only → page per format per date; past dates skipped; two watches share one target with the faster interval | S | Not started |
-| T09 | Fetcher | `impit` with Chrome fingerprint; block-page detection; 2 parallel loads max; a manual script loads a live theatre page and prints its shows | S | Not started |
-
-### M2 API and auth
-
-| ID | Ticket | Acceptance criteria | Size | Status |
-| --- | --- | --- | --- | --- |
-| T10 | Express skeleton | Zod-validated config (bad env = refuses to start); error handler; `/api/health`; app factory used by Supertest; CI runs `pnpm build` | S | Not started |
-| T11 | Sign-up, login, sessions | Bcrypt; access + refresh cookies; refresh rotation; reusing a revoked refresh token revokes all sessions; 429 after 20 attempts; route tests | L | Not started |
-| T12 | Change and reset password | Change keeps this session, signs out others; reset link single-use, 30 min; Brevo or server log; route tests | M | Not started |
-| T13 | Watch CRUD and status | All routes in the API spec; user B gets 404 for user A’s watch; delete cascades seen shows and date states; route tests | M | Not started |
-| T14 | Resolve and preview | Resolve returns movie / theatre / generic shapes; preview marks matched shows with reasons; uses the page cache | M | Not started |
-
-### M3 Worker and alerts
-
-| ID | Ticket | Acceptance criteria | Size | Status |
-| --- | --- | --- | --- | --- |
-| T15 | Scheduler and health | Jittered next-run; load budget per minute; failure counter; one warning at the threshold, reset on recovery; test against the fake site | M | Not started |
-| T16 | Date-open and idempotent alerts | End-to-end test on the fake site: watch waits → date opens → one “Bookings opened” + one shows alert → recheck sends nothing → sold-out show freed sends one more | L | Not started |
-| T17 | Notifier | ntfy priority 5 with Book now action; Web Push with VAPID; dead subscriptions removed; every alert stored with its channels; test alert reaches a real phone | M | Not started |
-
-### M4 Web app
-
-| ID | Ticket | Acceptance criteria | Size | Status |
-| --- | --- | --- | --- | --- |
-| T18 | Next.js, shadcn and PWA | Static export builds; shadcn installed with the brand theme; manifest, icons and service worker; installs on Android from Chrome | M | Not started |
-| T19 | Auth screens and API client | Login / create account, forgot, reset; client refreshes the session once on 401 and retries; redirect to login when logged out | M | Not started |
-| T20 | Watches list | Cards with status badge, dates (open ones highlighted), options summary; menu: edit, pause/resume, forget alerted, delete with AlertDialog; refreshes every 15 s | M | Not started |
-| T21 | Watch editor | Paste links; theatre picker with search; date strip + calendar for future dates; options with chips that select on first tap and de-duplicate case-insensitively; alert settings; validation messages | L | Not started |
-| T22 | Preview | Pages with open / not open / error; matched shows; non-matching shows with the reason | S | Not started |
-| T23 | Activity and settings | Alert history with delivery channels; page health with next check; ntfy topic with random generator; browser push on/off; test alert; change password; log out | M | Not started |
-
-### M5 Ship
-
-| ID | Ticket | Acceptance criteria | Size | Status |
-| --- | --- | --- | --- | --- |
-| T24 | Deploy and cut over | `deploy/install.sh` sets up Node, Postgres, Caddy and systemd on the Oracle server; HTTPS works; v1 stopped; real watches recreated and alerting | M | Not started |
-| T25 | README and portfolio | README with screenshots, architecture diagram, local setup in under 15 minutes; this doc exported to `docs/` | S | Not started |
-
-### Later (v2.1)
-
-| ID | Ticket | Acceptance criteria | Size | Status |
-| --- | --- | --- | --- | --- |
-| T26 | District adapter | Theatre and movie pages from District parsed into the same `Show` records; same matching and alerts | L | Not started |
-| T27 | Share to app | Web Share Target: sharing a BookMyShow or District link from their app opens a new watch with the link filled in | S | Not started |
-| T28 | Price and seat-category filters | Option conditions on category name (e.g. Recliner) and maximum price, read from theatre pages | M | Not started |
 
 ## Testing and CI
 
@@ -648,7 +521,7 @@ Tests use a fixture builder (`test/fixtures.ts`) that produces pages with the sa
 
 ```yaml
 # Checks every pull request and every push to main, so main stays deployable.
-# Database, test and build steps are added by the tickets that introduce them (T03, T04, T10).
+# Database, test and build steps are added along with the features that need them.
 name: ci
 on:
   pull_request:
@@ -670,29 +543,11 @@ jobs:
       - run: pnpm typecheck
 ```
 
-The workflow grows with the code. These are added by the ticket named:
-
-- **T03:** a `postgres:16` service (user `ta`, password `ta`, database `ta_test`), `DATABASE_URL`, and after install:
-  - `pnpm --filter api exec prisma migrate deploy`
-  - `pnpm --filter api exec prisma migrate diff --from-migrations prisma/migrations --to-schema-datamodel prisma/schema.prisma --shadow-database-url "$DATABASE_URL" --exit-code`
-- **T04:** `pnpm test`
-- **T10:** `JWT_SECRET` (a dummy CI value) and `pnpm build`
-
 The `migrate diff --exit-code` step fails the build if someone edits `schema.prisma` without creating a migration.
 
 ## Deployment
 
 V2 replaces v1 on the existing Oracle server: GitHub Actions builds a release bundle for each version tag, and the server installs it into its own folder, so rolling back is switching one link.
-
-### The server today
-
-| Item | Value |
-| --- | --- |
-| Shape | `VM.Standard.E2.1.Micro` (Always Free, 1 GB RAM, 2 GB swap), Ubuntu 24.04 x86, region Hyderabad |
-| Address | `129.203.54.214` → `https://129-203-54-214.sslip.io` |
-| Open ports | 22, 80, 443 (VCN security list and the server’s iptables) |
-| Running now | v1: systemd service `ticket-alerts` (Python, port 8000) behind Caddy |
-| Upgrade path | An Ampere A1 server (up to 4 cores, 24 GB, also free) when capacity frees up; Pay As You Go avoids idle reclaim at ₹0 |
 
 ### Release flow
 
@@ -758,7 +613,7 @@ The app holds little sensitive data (emails, password hashes, ntfy topics), but 
 
 - Stored per user: email, optional name, password hash, ntfy topic, push endpoints, watches and alert history. Nothing else.
 - An ntfy topic on the public ntfy.sh server is readable by anyone who knows its name; the app generates long random topics and says so in Settings.
-- Deleting the account (a future ticket) deletes everything by cascade.
+- Deleting the account (not built yet) deletes everything by cascade.
 
 ### Scraping etiquette
 
@@ -767,61 +622,3 @@ The app holds little sensitive data (emails, password hashes, ntfy topics), but 
 - Pages are shared across watches and users, so ten watches on one theatre cost one load.
 - Only public showtime pages are read; no logins, seat maps, or booking flows.
 - If BookMyShow starts blocking or asks the app to stop, it stops.
-
-## Interview guide
-
-This project’s strongest story is backend systems depth: a real problem, a polite polling worker, idempotent alerts, and an anti-bot obstacle diagnosed and solved, shipped for ₹0.
-
-### 30-second pitch
-
-“I kept missing Dolby and IMAX seats because booking opens without warning. I built Ticket Alerts: you paste a BookMyShow link, pick dates, theatres and formats, and a worker checks the pages every couple of minutes and rings your phone the moment a matching show opens. It’s Next.js with shadcn on the front, Express, Prisma and Postgres behind it, running on Oracle’s free tier. The interesting parts were reading the site’s embedded data, making alerts fire exactly once, and getting past Cloudflare without a headless browser.”
-
-### Talking points
-
-| Topic | What to say |
-| --- | --- |
-| Reading pages | The site server-renders its data as JSON in `__INITIAL_STATE__`; parsing that beats CSS selectors: exact availability codes, survives redesigns |
-| Silent redirects | Unopened dates redirect to the nearest open date; I read the date the data says, so today’s shows never count as next Saturday’s |
-| Anti-bot | Plain HTTP got 403 from the server but worked with a Chrome TLS fingerprint, so the block was the fingerprint, not the IP. I used an impersonating client instead of Playwright: same result, far less memory |
-| Idempotency | A `SeenShow` row per watch and show with a `notified` flag; alert only on first qualifying sighting or a sold-out → available change |
-| Efficiency | The planner merges watches into shared page targets; ten watches on one theatre = one request |
-| Politeness | Global per-minute budget, 2 parallel loads, ±15% jitter, staggered start |
-| Reliability | Consecutive failure counter per page; one warning to the owner, reset on recovery; systemd restarts |
-| Auth | Short JWT in an httpOnly cookie + rotating refresh token stored as a hash; reuse revokes all sessions |
-| Testing | Pure core functions; synthetic fixtures; end-to-end test against a fake site; a real case-sensitivity bug caught by testing against live data |
-| Trade-offs | No queue (one small server); JSONB spec instead of five tables; static export served by Express for same-origin cookies |
-
-### Likely questions
-
-**Why poll instead of using webhooks?** The site offers no API or webhooks. Polling at a gentle rate with shared targets is the only option; the design keeps the request count independent of the number of users per page.
-
-**How would you scale to 10,000 users?** Split the worker from the API. Move targets into a queue (BullMQ on Redis) with workers pulling due jobs, keyed by page so one load fans out to all watchers. Shard by city. Add per-host rate limits and proxy rotation only within the site’s terms. Store show snapshots so diffing replaces re-matching every watch.
-
-**What if the site changes its layout?** The adapter throws a `ParseError` when the data is missing, which counts as a failure and warns the owner. Fixture tests pin the shape, so a fix starts as a failing test.
-
-**How do you avoid duplicate alerts after a restart?** The dedup state is in Postgres, not memory; the first sighting of a date is recorded silently; the show key includes venue, event code, date and time.
-
-**Why JWT plus refresh tokens instead of server sessions?** Access checks stay stateless and cheap; refresh tokens are stored hashed so they can be revoked; rotation with reuse detection limits a stolen token’s life.
-
-**Why Postgres and not MongoDB?** Relations (users → watches → seen shows), cascades, unique composite keys for idempotency, and transactions for the batch upsert. The one nested document, the watch spec, sits in JSONB.
-
-**What was the hardest bug?** Language matching was silently case-sensitive, so “English” never matched. Tests passed because they only used format and time conditions. A run against live data showed 3 matches where there should have been 44; I fixed it and added a test for every condition.
-
-**Did you use AI tools?** Answer honestly: say what you designed, what you reviewed and changed, and that you can walk through any file. Interviewers mostly check that you understand the code.
-
-### Resume entry (fill in real numbers once v2 runs)
-
-> **Ticket Alerts — Real-time Movie Booking Notifier** · Next.js · TypeScript · shadcn/ui · Express 5 · Prisma · PostgreSQL · Web Push
->
-> - Built a self-hosted alerting app that watches BookMyShow and notifies the phone within about 2 minutes of matching shows opening, with combination rules across theatre, date, format, language and time window.
-> - Designed a polling worker with shared page targets, a global rate budget and idempotent per-show deduplication, so N watches on one page cost one request.
-> - Parsed the site’s embedded page state into typed records, detected silent date redirects, and replaced a headless browser with TLS-fingerprint impersonation to pass Cloudflare at a fraction of the memory.
-> - Shipped on Oracle Cloud’s free tier with Caddy HTTPS, GitHub Actions CI, rotating refresh-token auth and fixture-based tests; \[N\] users, \[N\] alerts sent.
-
-### Before an interview
-
-- [ ] Walk through one alert end to end: link → spec → planner → fetch → parse → match → dedup → notify
-- [ ] Draw the architecture from memory
-- [ ] Explain the refresh-token rotation and reuse detection
-- [ ] Know the numbers: interval, budget, parallelism, table count, test count
-- [ ] Have the live app and the repo open on your phone

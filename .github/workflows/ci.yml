@@ -1,5 +1,5 @@
 # Checks every pull request and every push to main, so main stays deployable.
-# Database, test and build steps are added by the tickets that introduce them (T03, T04, T10).
+# Database, test and build steps are added along with the features that need them.
 name: ci
 on:
   pull_request:
