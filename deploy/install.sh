@@ -94,6 +94,7 @@ APP_URL=https://$DOMAIN
 DATABASE_URL=postgresql://ticket_alerts:$db_password@localhost:5432/ticket_alerts
 JWT_SECRET=$(openssl rand -hex 32)
 ALLOW_SIGNUP=false
+MAX_USERS=10
 WEB_DIR=$ROOT/current/apps/web/out
 NTFY_SERVER=https://ntfy.sh
 VAPID_SUBJECT=mailto:${ADMIN_EMAIL:-admin@$DOMAIN}

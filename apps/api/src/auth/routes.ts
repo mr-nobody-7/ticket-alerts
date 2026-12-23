@@ -35,7 +35,11 @@ export function authRoutes({ db, config, sendResetMail = resetMailer(config) }: 
     limit: 20,
     message: { error: "Too many attempts. Try again in a few minutes." },
   });
-  const signupOpen = async () => config.ALLOW_SIGNUP || (await db.user.count()) === 0;
+  // Two sign-ups at the same moment can go one over the limit, which does no harm.
+  const signupOpen = async () => {
+    const users = await db.user.count();
+    return users === 0 || (config.ALLOW_SIGNUP && users < config.MAX_USERS);
+  };
 
   router.get("/config", async (_req, res) => {
     res.json({ signupOpen: await signupOpen() });

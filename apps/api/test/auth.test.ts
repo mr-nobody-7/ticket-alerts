@@ -54,6 +54,26 @@ describe("sign-up and login", () => {
       .expect(201);
   });
 
+  it("closes an open sign-up at the account limit, and reopens when one is deleted", async () => {
+    const app = newApp({ MAX_USERS: 2 });
+    const join = (email: string) =>
+      request(app)
+        .post("/api/auth/signup")
+        .send({ ...account, email });
+    await join("a@example.com").expect(201);
+    await request(app).get("/api/auth/config").expect(200, { signupOpen: true });
+    await join("b@example.com").expect(201);
+    await request(app).get("/api/auth/config").expect(200, { signupOpen: false });
+    await join("c@example.com").expect(403, { error: "Sign-up is closed" });
+    await request(app)
+      .post("/api/auth/login")
+      .send({ ...account, email: "a@example.com" })
+      .expect(200);
+
+    await db.user.delete({ where: { email: "b@example.com" } });
+    await join("c@example.com").expect(201);
+  });
+
   it("gives the same answer for a wrong password and an unknown email", async () => {
     const { app } = await signUp();
     const wrong = { error: "Wrong email or password" };

@@ -190,7 +190,7 @@ All endpoints live under `/api`, take and return JSON, and authenticate with htt
 
 | Method | Path | Body | Success | Notes |
 | --- | --- | --- | --- | --- |
-| GET | `/config` | — | `{ signupOpen }` | Sign-up open if `ALLOW_SIGNUP=true` or no users yet |
+| GET | `/config` | — | `{ signupOpen }` | Sign-up open if no users yet, or if `ALLOW_SIGNUP=true` and there are fewer than `MAX_USERS` (10) |
 | POST | `/signup` | `{ email, password }` | 201 `{ user }` + cookies | Password ≥ 8 chars; 409 if the email exists; rate-limited |
 | POST | `/login` | `{ email, password }` | 200 `{ user }` + cookies | Same 401 for unknown email and wrong password; rate-limited |
 | POST | `/refresh` | — (refresh cookie) | 200 + new cookies | Rotates the refresh token; reuse of an old one revokes all sessions |

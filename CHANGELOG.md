@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1 (23 December 2026)
+
+- Open sign-up now closes by itself at `MAX_USERS` accounts (10 unless you change it).
+
 ## 1.0.0 (23 December 2026)
 
 First public version.
