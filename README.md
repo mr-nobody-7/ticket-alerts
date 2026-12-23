@@ -98,3 +98,7 @@ Later releases use `sudo bash install.sh v2.0.1`; `sudo bash install.sh --rollba
 Test pages are synthetic: the same data shape as the real site with invented content. Parsing,
 matching and planning are pure functions with table tests; the scheduler takes an injected clock;
 an end-to-end test drives the whole alert path against a fake site.
+
+## License
+
+[MIT](LICENSE). This project is not affiliated with or endorsed by BookMyShow.
