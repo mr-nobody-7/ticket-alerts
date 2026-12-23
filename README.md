@@ -3,6 +3,8 @@
 [![ci](https://github.com/mr-nobody-7/ticket-alerts/actions/workflows/ci.yml/badge.svg)](https://github.com/mr-nobody-7/ticket-alerts/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
+**Live page:** https://mr-nobody-7.github.io/ticket-alerts/ (try a rule against made-up showtimes)
+
 Get a phone alert the moment the shows you want open for booking on BookMyShow: a particular
 movie, theatre, date, format, language and time, not just "tickets are live in your city".
 
@@ -41,8 +43,8 @@ The design, API and data model are described in [docs/ENGINEERING.md](docs/ENGIN
 
 ## Try it
 
-The demo runs the whole app against an invented booking site, so nothing is sent to BookMyShow and
-alerts are printed in your terminal. It needs Node 24, pnpm 10 and Docker.
+You need Node 24, pnpm 10 and Docker. The demo runs the whole app against an invented booking site,
+so nothing is sent to BookMyShow and alerts are printed in your terminal.
 
 ```bash
 pnpm install
@@ -58,24 +60,14 @@ pnpm demo
 
 Then open http://localhost:3100.
 
-## Run it locally
+## Run it for real
 
-You need Node 24, pnpm 10 and Docker.
-
-```bash
-pnpm install
-```
-
-```bash
-docker compose -f docker-compose.dev.yml up -d --wait
-```
+After the first two steps above, copy the settings and put a random value in `JWT_SECRET`
+(`openssl rand -hex 32`):
 
 ```bash
 cp apps/api/.env.example apps/api/.env
 ```
-
-Put a random value in `JWT_SECRET` in `apps/api/.env` (`openssl rand -hex 32`). Then create the
-tables:
 
 ```bash
 pnpm --filter api exec prisma migrate deploy
@@ -85,8 +77,8 @@ pnpm --filter api exec prisma migrate deploy
 pnpm dev
 ```
 
-Open http://localhost:3001 and create an account; the first one can always sign up. While
-developing, the worker checks real pages for your saved watches: set `RUN_WORKER=false` to stop it.
+Open http://localhost:3001 and create an account; the first one can always sign up. The worker
+checks real pages for your saved watches: set `RUN_WORKER=false` to stop it.
 
 ## Commands
 

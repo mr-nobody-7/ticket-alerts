@@ -1,0 +1,41 @@
+# Publishes the landing page at https://mr-nobody-7.github.io/ticket-alerts/. Only that page: the app
+# itself needs its API, so its screens are left out.
+name: pages
+on:
+  push:
+    branches: [main]
+    paths: ["apps/web/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter web build
+        env:
+          NEXT_PUBLIC_BASE_PATH: /ticket-alerts
+      - name: Keep only the landing page
+        run: |
+          mkdir site
+          cd apps/web/out
+          cp -r index.html 404.html _next icon.svg icon-192.png "$GITHUB_WORKSPACE/site/"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v5

@@ -4,6 +4,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { type ReactNode, useEffect, useState } from "react";
 import { Toaster } from "@/components/ui/sonner";
+import { HAS_SERVER } from "@/lib/site";
 
 export function Providers({ children }: { children: ReactNode }) {
   const [client] = useState(
@@ -11,7 +12,7 @@ export function Providers({ children }: { children: ReactNode }) {
   );
   useEffect(() => {
     // Without it the app still works; only browser alerts are unavailable.
-    navigator.serviceWorker?.register("/sw.js").catch(() => {});
+    if (HAS_SERVER) navigator.serviceWorker?.register("/sw.js").catch(() => {});
   }, []);
   return (
     <QueryClientProvider client={client}>
