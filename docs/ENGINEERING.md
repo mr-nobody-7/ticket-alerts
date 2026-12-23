@@ -35,7 +35,7 @@ Popular releases sell out the best seats (Dolby, IMAX, PCX, evening shows) withi
 | Alert each show once; again only if a sold-out show frees up | Public sign-up at scale or a paid product |
 | Email + password accounts; change and reset password | SMS or phone OTP login (not free in India) |
 | Installable phone app (PWA) with alarm-style alerts | Native Android or iOS app |
-| Runs on Oracle Cloud’s free tier; ₹0 per month | District support (planned for version 1.1) |
+| Runs on Oracle Cloud’s free tier; ₹0 per month | Showtimes from booking sites other than BookMyShow |
 
 ### Functional requirements
 
