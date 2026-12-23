@@ -1,0 +1,18 @@
+# Local Postgres for development and tests. Credentials are for this machine only.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ta
+      POSTGRES_PASSWORD: ta
+      POSTGRES_DB: ticket_alerts
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ta -d ticket_alerts"]
+      interval: 2s
+      retries: 20
+volumes:
+  pgdata:
