@@ -1,5 +1,12 @@
 // /api/auth: sign-up, login, refresh, logout and "who am I".
-import { ChangePasswordBody, Credentials, ForgotBody, LoginBody, ResetBody } from "@ta/shared";
+import {
+  ChangePasswordBody,
+  Credentials,
+  DeleteAccountBody,
+  ForgotBody,
+  LoginBody,
+  ResetBody,
+} from "@ta/shared";
 import bcrypt from "bcryptjs";
 import { Router } from "express";
 import { rateLimit } from "express-rate-limit";
@@ -104,6 +111,17 @@ export function authRoutes({ db, config, sendResetMail = resetMailer(config) }: 
     if (!user || !(await bcrypt.compare(current, user.passwordHash)))
       throw new HttpError(400, "Your current password is wrong");
     await setPassword(user.id, next, sha256(req.cookies?.ta_rt ?? ""));
+    res.json({ ok: true });
+  });
+
+  router.post("/delete-account", limited, requireUser(config), async (req, res) => {
+    const { password } = DeleteAccountBody.parse(req.body);
+    const user = await db.user.findUnique({ where: { id: res.locals.userId } });
+    if (!user || !(await bcrypt.compare(password, user.passwordHash)))
+      throw new HttpError(400, "Your password is wrong");
+    // Watches, alerts, sessions and devices go with the account (cascading deletes).
+    await db.user.delete({ where: { id: user.id } });
+    endSession(res, config);
     res.json({ ok: true });
   });
 
