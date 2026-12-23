@@ -17,6 +17,9 @@ export const errorHandler: ErrorRequestHandler = (error, _req, res, next) => {
     res.status(400).json({ error: error.issues.map((i) => i.message).join(". ") });
   } else if (error instanceof HttpError) {
     res.status(error.status).json({ error: error.message });
+  } else if (error.code === "P2003" || error.code === "P2025") {
+    // The account was deleted while its short-lived access cookie was still valid.
+    res.status(401).json({ error: "Please log in" });
   } else if (error.type === "entity.parse.failed") {
     res.status(400).json({ error: "The request body is not valid JSON" });
   } else if (error.type === "entity.too.large") {

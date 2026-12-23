@@ -19,6 +19,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - run: deploy/bundle.sh "ticket-alerts-$GITHUB_REF_NAME.tar.gz"
-      - run: gh release create "$GITHUB_REF_NAME" ticket-alerts-*.tar.gz deploy/* --generate-notes
+      # install.sh refuses a download that does not match this.
+      - run: sha256sum ticket-alerts-*.tar.gz >SHA256SUMS
+      - run: gh release create "$GITHUB_REF_NAME" ticket-alerts-*.tar.gz SHA256SUMS deploy/* --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}

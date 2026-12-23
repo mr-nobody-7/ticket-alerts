@@ -30,7 +30,7 @@ const Env = z.object({
   VAPID_PRIVATE_KEY: z.string().optional(),
   VAPID_SUBJECT: z.string().default("mailto:admin@example.com"),
   // Which network interface to listen on. 127.0.0.1 behind a reverse proxy.
-  HOST: z.string().default("0.0.0.0"),
+  HOST: z.string().default("127.0.0.1"),
   // The built web app (apps/web/out). Empty means the API serves no pages.
   WEB_DIR: z.string().optional(),
   // Optional. Without both, password-reset links go to the server log.
