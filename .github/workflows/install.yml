@@ -25,6 +25,10 @@ jobs:
             deploy/bundle.sh "/tmp/releases/$tag/ticket-alerts-$tag.tar.gz"
             (cd "/tmp/releases/$tag" && sha256sum ./*.tar.gz >SHA256SUMS)
           done
+      - name: Free the web ports
+        run: |
+          sudo ss -ltnp '( sport = :80 or sport = :443 )'
+          sudo fuser -k 80/tcp 443/tcp || true
       - name: First install
         run: sudo RELEASE_URL=file:///tmp/releases/v0.0.1 DOMAIN=localhost bash deploy/install.sh v0.0.1
       - name: The app answers, with its pages
