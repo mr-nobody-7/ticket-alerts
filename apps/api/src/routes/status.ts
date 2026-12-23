@@ -1,8 +1,7 @@
 // What a watch is doing right now, worked out from its pages, open dates and alerted shows.
 
 import type { PrismaClient, Watch } from "@prisma/client";
-import type { WatchSpec, WatchStatus } from "@ta/shared";
-import { istDate } from "../core/dates.js";
+import { istDate, type WatchSpec, type WatchStatus } from "@ta/shared";
 import { planTargets } from "../core/planner.js";
 
 /** A page that failed this many times in a row shows as an error. */

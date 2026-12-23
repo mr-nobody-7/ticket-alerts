@@ -9,6 +9,7 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { AppShell } from "@/components/app-shell";
 import { DeleteAccount } from "@/components/delete-account";
+import { DemoSettings } from "@/components/demo";
 import { TextField } from "@/components/field";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -16,6 +17,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { api } from "@/lib/api";
 import { currentSubscription, disablePush, enablePush, pushSupported } from "@/lib/push";
+import { HAS_SERVER } from "@/lib/site";
 
 const onError = (error: Error) => toast.error(error.message);
 
@@ -227,9 +229,5 @@ function SettingsView() {
 }
 
 export default function SettingsPage() {
-  return (
-    <AppShell title="Settings">
-      <SettingsView />
-    </AppShell>
-  );
+  return <AppShell title="Settings">{HAS_SERVER ? <SettingsView /> : <DemoSettings />}</AppShell>;
 }

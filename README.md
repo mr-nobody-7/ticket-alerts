@@ -3,7 +3,8 @@
 [![ci](https://github.com/mr-nobody-7/ticket-alerts/actions/workflows/ci.yml/badge.svg)](https://github.com/mr-nobody-7/ticket-alerts/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-**Live page:** https://mr-nobody-7.github.io/ticket-alerts/ (try a rule against made-up showtimes)
+**Try the demo:** https://mr-nobody-7.github.io/ticket-alerts/ (the real screens on made-up showtimes,
+in your browser, no account needed)
 
 Get a phone alert the moment the shows you want open for booking on BookMyShow: a particular
 movie, theatre, date, format, language and time, not just "tickets are live in your city".
@@ -34,16 +35,19 @@ One Node process serves the API, the built web pages and the worker.
 
 | Folder | Contents |
 | --- | --- |
-| `apps/api` | API and worker. `src/core` holds pure functions: parsing, matching, planning |
+| `apps/api` | API and worker. `src/core` holds pure functions: parsing and planning |
 | `apps/web` | Next.js static export with Tailwind and shadcn/ui |
-| `packages/shared` | Zod schemas and types used by both |
+| `packages/shared` | Zod schemas, types and the matching rules, used by both |
 | `deploy` | Release bundle, install script, systemd unit, Caddy config |
 
 The design, API and data model are described in [docs/ENGINEERING.md](docs/ENGINEERING.md).
 
 ## Try it
 
-You need Node 24, pnpm 10 and Docker. The demo runs the whole app against an invented booking site,
+The [online demo](https://mr-nobody-7.github.io/ticket-alerts/) has no server: `apps/web/lib/demo`
+answers the screens in the browser, using the same matching rules as the API.
+
+To run everything, you need Node 24, pnpm 10 and Docker. `pnpm demo` runs the whole app against an invented booking site,
 so nothing is sent to BookMyShow and alerts are printed in your terminal.
 
 ```bash

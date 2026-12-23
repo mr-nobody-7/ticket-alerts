@@ -133,7 +133,7 @@ ticket-alerts/
 │     ├─ src/
 │     │  ├─ auth/          tokens, routes, mail
 │     │  ├─ routes/        watches, editor (resolve, preview), account
-│     │  ├─ core/          adapters/, matcher, planner, fetcher, types (pure, unit-tested)
+│     │  ├─ core/          adapters/, links, planner, budget, types (pure, unit-tested)
 │     │  ├─ worker/        scheduler, process, deliver, notify, clean-up
 │     │  ├─ app.ts         Express app factory (used by tests)
 │     │  └─ index.ts       starts the server and the worker
@@ -148,7 +148,7 @@ ticket-alerts/
 └─ pnpm-workspace.yaml
 ```
 
-`core/` holds pure functions with no database or network access. That keeps the riskiest logic (parsing and matching) fast to test and easy to explain.
+`core/` holds pure functions with no database or network access. That keeps the riskiest logic fast to test and easy to explain. The matching rules and alert wording are pure too, and live in `packages/shared` because the online demo uses them: GitHub Pages serves the web app without an API, and `apps/web/lib/demo` answers its requests in the browser from invented showtimes.
 
 ## Data model
 
@@ -283,7 +283,7 @@ Every adapter turns a page into one `PageResult`: the requested date, the date a
 
 When the page has no `__INITIAL_STATE__`, the adapter throws `ParseError("…bot-check page or layout change")`. That counts as a failed load, so a redesign raises a health warning instead of silently matching nothing.
 
-### Matching rules (`core/matcher`)
+### Matching rules (`packages/shared/src/matcher.ts`)
 
 A show matches a watch when all of the following hold, checked in this order (the first failing check is the reason shown in Preview):
 

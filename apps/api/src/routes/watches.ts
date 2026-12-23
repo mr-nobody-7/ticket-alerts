@@ -2,12 +2,11 @@
 // another's watch: it looks like it does not exist.
 
 import type { PrismaClient, Watch } from "@prisma/client";
-import { WatchSpec } from "@ta/shared";
+import { istDate, WatchSpec } from "@ta/shared";
 import { Router } from "express";
 import { z } from "zod";
 import type { Deps } from "../app.js";
 import { requireUser } from "../auth/session.js";
-import { istDate } from "../core/dates.js";
 import { planTargets } from "../core/planner.js";
 import { HttpError } from "../errors.js";
 import { perUser } from "../security.js";

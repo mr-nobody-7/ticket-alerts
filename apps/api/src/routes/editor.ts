@@ -1,25 +1,22 @@
 // Helpers for the watch editor: turn a pasted link into choices, and preview what a watch matches.
 import {
-  type Movie,
+  istDate,
   type OpenDate,
   type PreviewPage,
   type PreviewResult,
-  type PreviewShow,
+  previewShows,
   ResolveBody,
   type ResolveResult,
   type Show,
-  type Suggestions,
+  suggestionsFrom,
   WatchSpec,
 } from "@ta/shared";
 import { Router } from "express";
 import type { Deps } from "../app.js";
 import { requireUser } from "../auth/session.js";
 import { matchGenericPage } from "../core/adapters/generic.js";
-import { istDate } from "../core/dates.js";
 import { moviePageUrl, parseBmsLink, venuePageUrl } from "../core/links.js";
-import { hasSeats, matchShow } from "../core/matcher.js";
 import { planTargets } from "../core/planner.js";
-import { showKey } from "../core/show-key.js";
 import { HttpError } from "../errors.js";
 import { BusyError, type Loaded, type PageLoader, type PageRef } from "../pages.js";
 import { perUser } from "../security.js";
@@ -28,15 +25,6 @@ const PREVIEW_PAGES = 8;
 const CACHE_MS = 3 * 60_000;
 const MAX_SHOWS = 400;
 
-const unique = (values: string[]) => [...new Set(values.filter(Boolean))].sort();
-const suggestions = (shows: Show[], movies: Movie[] = []): Suggestions => {
-  const formats = movies.flatMap((m) => m.formats);
-  return {
-    languages: unique([...shows.map((s) => s.language), ...formats.map((f) => f.language)]),
-    formats: unique([...shows.map((s) => s.format), ...formats.map((f) => f.format)]),
-    attributes: unique(shows.map((s) => s.attributes)),
-  };
-};
 const openDates = (dates: Record<string, boolean>): OpenDate[] =>
   Object.entries(dates)
     .map(([date, open]) => ({ date, open }))
@@ -86,7 +74,7 @@ export function editorRoutes({ config, pages }: Deps & { pages: PageLoader }) {
         movie: full,
         theatres,
         dates: openDates(dates),
-        suggestions: suggestions(shows, [full]),
+        suggestions: suggestionsFrom(shows, [full]),
       } satisfies ResolveResult);
     } else if (loaded.kind === "venue") {
       const { theatre, movies, dates, shows } = loaded.result;
@@ -96,7 +84,7 @@ export function editorRoutes({ config, pages }: Deps & { pages: PageLoader }) {
         theatre: { ...theatre, slug: link.slug },
         moviesNow: movies,
         dates: openDates(dates),
-        suggestions: suggestions(shows, movies),
+        suggestions: suggestionsFrom(shows, movies),
       } satisfies ResolveResult);
     }
   });
@@ -114,7 +102,7 @@ export function editorRoutes({ config, pages }: Deps & { pages: PageLoader }) {
       skippedPages: Math.max(0, targets.length - PREVIEW_PAGES),
       suggestions: { languages: [], formats: [], attributes: [] },
     };
-    const shows = new Map<string, PreviewShow>();
+    const shows: Show[] = [];
 
     for (const target of targets.slice(0, PREVIEW_PAGES)) {
       const page: PreviewPage = { url: target.url, date: target.date, state: "open" };
@@ -127,17 +115,7 @@ export function editorRoutes({ config, pages }: Deps & { pages: PageLoader }) {
         } else {
           const { servedDate, dates } = loaded.result;
           if (servedDate !== target.date || dates[target.date] === false) page.state = "not open";
-          for (const show of loaded.result.shows) {
-            const verdict = matchShow(show, spec);
-            const full = verdict.matched && !hasSeats(show, spec);
-            // Two screens can share a time; show the one with the most seats, as alerts do.
-            if ((shows.get(showKey(show))?.avail ?? -1) >= show.avail) continue;
-            shows.set(showKey(show), {
-              ...show,
-              matched: verdict.matched && !full,
-              reason: !verdict.matched ? verdict.reason : full ? "Not enough seats left" : "",
-            });
-          }
+          shows.push(...loaded.result.shows);
         }
       } catch (error) {
         page.state = "error";
@@ -146,14 +124,10 @@ export function editorRoutes({ config, pages }: Deps & { pages: PageLoader }) {
       result.pages.push(page);
     }
 
-    const all = [...shows.values()].sort(
-      (a, b) =>
-        Number(b.matched) - Number(a.matched) ||
-        `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`),
-    );
+    const all = previewShows(shows, spec);
     result.shows = all.slice(0, MAX_SHOWS);
     result.matched ||= all.filter((s) => s.matched).length;
-    result.suggestions = suggestions(all);
+    result.suggestions = suggestionsFrom(all);
     res.json(result);
   });
 

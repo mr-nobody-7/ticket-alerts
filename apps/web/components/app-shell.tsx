@@ -8,8 +8,10 @@ import { BellIcon, HistoryIcon, SettingsIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import { DemoNotice } from "@/components/demo";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api";
+import { HAS_SERVER } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 const TABS = [
@@ -21,11 +23,13 @@ const TABS = [
 type Props = { title: string; action?: ReactNode; children: ReactNode };
 
 export function AppShell({ title, action, children }: Props) {
-  const path = usePathname();
+  // The demo is published with a slash at the end of every address.
+  const path = usePathname().replace(/\/$/, "");
   const me = useQuery({ queryKey: ["me"], queryFn: () => api<{ user: User }>("/auth/me") });
 
   return (
     <div className="mx-auto max-w-2xl px-4 pb-24">
+      {!HAS_SERVER && <DemoNotice />}
       <header className="flex min-h-16 items-center justify-between gap-3">
         <h1 className="text-xl font-semibold">{title}</h1>
         {action}

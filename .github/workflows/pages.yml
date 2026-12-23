@@ -1,10 +1,10 @@
-# Publishes the landing page at https://mr-nobody-7.github.io/ticket-alerts/. Only that page: the app
-# itself needs its API, so its screens are left out.
+# Publishes the landing page and the demo at https://mr-nobody-7.github.io/ticket-alerts/. The demo is
+# the web app answering itself in the browser, so the account screens are left out.
 name: pages
 on:
   push:
     branches: [main]
-    paths: ["apps/web/**", ".github/workflows/pages.yml"]
+    paths: ["apps/web/**", "packages/shared/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -29,13 +29,10 @@ jobs:
       - run: pnpm --filter web build
         env:
           NEXT_PUBLIC_BASE_PATH: /ticket-alerts
-      - name: Keep only the landing page
-        run: |
-          mkdir site
-          cd apps/web/out
-          cp -r index.html 404.html _next icon.svg icon-192.png "$GITHUB_WORKSPACE/site/"
+      - name: Leave out what needs a server
+        run: cd apps/web/out && rm -r login forgot reset sw.js manifest.webmanifest
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: site
+          path: apps/web/out
       - id: deploy
         uses: actions/deploy-pages@v5

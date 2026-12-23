@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { api } from "@/lib/api";
 import { formatDay, timeAgo } from "@/lib/format";
+import { HAS_SERVER } from "@/lib/site";
 
 const Note = ({ children }: { children: string }) => (
   <p className="text-sm text-muted-foreground">{children}</p>
@@ -64,9 +65,13 @@ function Pages() {
   return pages.data.map((page) => (
     <Card key={page.key}>
       <CardContent className="grid gap-1 text-sm">
-        <a href={page.url} target="_blank" rel="noreferrer" className="break-all underline">
-          {page.url}
-        </a>
+        {HAS_SERVER ? (
+          <a href={page.url} target="_blank" rel="noreferrer" className="break-all underline">
+            {page.url}
+          </a>
+        ) : (
+          <p className="break-all">{page.url}</p>
+        )}
         <p className="text-muted-foreground">
           {[
             page.date && formatDay(page.date),

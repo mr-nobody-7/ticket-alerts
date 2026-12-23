@@ -1,10 +1,11 @@
 // Runs the whole app against an invented booking site and an invented phone-push server, so it can
 // be tried, and worked on, without sending BookMyShow or ntfy a single request.
+
 import { execSync } from "node:child_process";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { fileURLToPath } from "node:url";
-import { istDate } from "../src/core/dates.js";
+import { istDate } from "@ta/shared";
 import { moviePage, theatrePage } from "../test/fixtures.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;

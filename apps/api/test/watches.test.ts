@@ -1,7 +1,7 @@
+import { istDate } from "@ta/shared";
 import request from "supertest";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { createApp } from "../src/app.js";
-import { istDate } from "../src/core/dates.js";
 import { emptyDb } from "./db.js";
 import { config, db, signedIn } from "./helpers.js";
 

@@ -61,7 +61,8 @@ export function WatchCard({ watch }: { watch: Watch }) {
 
   return (
     <Card>
-      <CardContent className="grid gap-2">
+      {/* A column that may shrink, or a long name pushes the switch off a phone screen. */}
+      <CardContent className="grid grid-cols-[minmax(0,1fr)] gap-2">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <h2 className="truncate font-medium">{watch.name}</h2>

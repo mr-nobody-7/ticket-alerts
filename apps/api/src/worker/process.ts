@@ -1,13 +1,18 @@
 // Turns one loaded page into alerts for each watch that needs it, exactly once each.
 
 import type { Alert, Prisma, PrismaClient, Watch } from "@prisma/client";
-import type { Show, WatchSpec } from "@ta/shared";
+import {
+  dateOpenAlert,
+  hasSeats,
+  istDate,
+  matchShow,
+  type Show,
+  showKey,
+  showsAlert,
+  type WatchSpec,
+} from "@ta/shared";
 import { matchGenericPage } from "../core/adapters/generic.js";
-import { dateOpenAlert, showsAlert } from "../core/alert-text.js";
-import { istDate } from "../core/dates.js";
-import { hasSeats, matchShow } from "../core/matcher.js";
 import type { Target } from "../core/planner.js";
-import { showKey } from "../core/show-key.js";
 import type { Loaded } from "../pages.js";
 import type { Deliver } from "./notify.js";
 

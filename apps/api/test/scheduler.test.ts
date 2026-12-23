@@ -1,6 +1,5 @@
-import { WatchSpec } from "@ta/shared";
+import { istDate, WatchSpec } from "@ta/shared";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { istDate } from "../src/core/dates.js";
 import { venuePageUrl } from "../src/core/links.js";
 import { createPageLoader } from "../src/pages.js";
 import { createNotify } from "../src/worker/notify.js";

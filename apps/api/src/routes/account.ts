@@ -1,6 +1,7 @@
 // /api/me: notification settings, alert history and the health of this user's pages.
 import {
   type AlertItem,
+  istDate,
   type PageHealth,
   PushSubscriptionBody,
   type Settings,
@@ -11,7 +12,6 @@ import {
 import { Router } from "express";
 import type { Deps } from "../app.js";
 import { requireUser } from "../auth/session.js";
-import { istDate } from "../core/dates.js";
 import { planTargets } from "../core/planner.js";
 import { HttpError } from "../errors.js";
 import { isPrivateHost } from "../public-url.js";

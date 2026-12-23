@@ -2,8 +2,7 @@
 // so creating, editing or pausing a watch needs no extra bookkeeping.
 
 import type { PrismaClient, Watch } from "@prisma/client";
-import type { MovieFormat, WatchSpec } from "@ta/shared";
-import { istDate } from "../core/dates.js";
+import { istDate, type MovieFormat, type WatchSpec } from "@ta/shared";
 import { planTargets, type Target } from "../core/planner.js";
 import type { Loaded, PageLoader } from "../pages.js";
 import type { Notify } from "./notify.js";
