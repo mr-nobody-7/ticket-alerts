@@ -568,14 +568,14 @@ V2 replaces v1 on the existing Oracle server: GitHub Actions builds a release bu
 ### Release flow
 
 1. Merge to `main`, then tag: `git tag v2.0.0 && git push --tags`.
-2. A `release.yml` workflow builds the web export and the API, and attaches `ticket-alerts-v2.0.0.tar.gz` to a GitHub Release: `apps/web/out`, `apps/api/dist`, `apps/api/prisma`, `package.json` files and `pnpm-lock.yaml`. Building in CI avoids running a Next.js build on a 1 GB server.
-3. On the server: `sudo deploy/install.sh v2.0.0`.
+2. A `release.yml` workflow builds the web export and the API, and attaches `ticket-alerts-v2.0.0.tar.gz` to a GitHub Release: `apps/web/out`, `apps/api/dist`, `apps/api/prisma`, `packages/shared/dist`, the `package.json` files and `pnpm-lock.yaml` (packed by `deploy/bundle.sh`), plus the files in `deploy/`. Building in CI avoids running a Next.js build on a 1 GB server.
+3. On the server, with `install.sh`, `Caddyfile` and `ticket-alerts.service` from the release in one folder: `sudo DOMAIN=your.domain ./install.sh v2.0.0` the first time, `sudo ./install.sh v2.0.1` after. The repository must be public, or download the bundle by hand.
 
 ### What `install.sh` does
 
-- **First run only:** installs Node 24 (NodeSource), pnpm, PostgreSQL 16 and Caddy; creates database `ticket_alerts` with its own user and a random password; writes `/etc/ticket-alerts.env` (mode 600) with `DATABASE_URL`, a random `JWT_SECRET`, fresh VAPID keys, `APP_URL`, `NODE_ENV=production`, `WEB_DIR`; adds a nightly backup cron.
+- **First run only:** installs Node 24 (NodeSource), pnpm, PostgreSQL 16 and Caddy; creates database `ticket_alerts` with its own user and a random password; writes `/etc/ticket-alerts.env` (mode 600) with `DATABASE_URL`, a random `JWT_SECRET`, fresh VAPID keys, `APP_URL`, `NODE_ENV=production`, `HOST=127.0.0.1`, `PORT=3000`, `WEB_DIR`; adds a nightly backup cron.
 - **Every run:**
-  1. Downloads the release into `/opt/ticket-alerts/releases/<tag>` and runs `pnpm install --prod --frozen-lockfile`.
+  1. Downloads the release into `/opt/ticket-alerts/releases/<tag>` and runs `pnpm install --prod --frozen-lockfile --filter 'api...'`, so the web build tools never reach the server.
   2. Runs `prisma migrate deploy` (only new migrations apply; existing data stays).
   3. Points `/opt/ticket-alerts/current` at the new release.
   4. Restarts the systemd unit `ticket-alerts` (`node dist/index.js`, `Restart=always`, `MemoryMax=600M`).

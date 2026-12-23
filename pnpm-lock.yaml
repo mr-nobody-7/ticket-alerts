@@ -47,6 +47,9 @@ importers:
       pg:
         specifier: 8.23.1
         version: 8.23.1
+      prisma:
+        specifier: 6.19.3
+        version: 6.19.3(typescript@5.8.3)
       web-push:
         specifier: 3.6.7
         version: 3.6.7
@@ -72,9 +75,6 @@ importers:
       '@types/web-push':
         specifier: 3.6.4
         version: 3.6.4
-      prisma:
-        specifier: 6.19.3
-        version: 6.19.3(typescript@5.8.3)
       supertest:
         specifier: 7.3.2
         version: 7.3.2

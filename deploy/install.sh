@@ -1,0 +1,135 @@
+#!/usr/bin/env bash
+# Installs a release on an Ubuntu 24.04 server, or goes back to the previous one.
+#   sudo DOMAIN=alerts.example.com ./install.sh v2.0.0    first install
+#   sudo ./install.sh v2.0.1                              update
+#   sudo ./install.sh --rollback
+set -euo pipefail
+
+REPO=${REPO:-mr-nobody-7/ticket-alerts}
+ROOT=/opt/ticket-alerts
+ENV_FILE=/etc/ticket-alerts.env
+PNPM_VERSION=10.32.1
+here=$(cd "$(dirname "$0")" && pwd)
+
+die() { echo "error: $*" >&2; exit 1; }
+[[ $EUID -eq 0 ]] || die "run with sudo"
+[[ $# -eq 1 ]] || die "usage: install.sh <tag> | --rollback"
+
+healthy() {
+  for _ in $(seq 1 30); do
+    curl -fsS http://127.0.0.1:3000/api/health >/dev/null 2>&1 && return 0
+    sleep 1
+  done
+  return 1
+}
+
+activate() {
+  ln -sfn "$1" "$ROOT/current"
+  systemctl restart ticket-alerts
+  healthy
+}
+
+if [[ $1 == --rollback ]]; then
+  [[ -L $ROOT/previous ]] || die "there is no earlier release"
+  before=$(readlink -f "$ROOT/current")
+  activate "$(readlink -f "$ROOT/previous")" || die "the earlier release is not healthy either"
+  ln -sfn "$before" "$ROOT/previous"
+  echo "rolled back to $(basename "$(readlink -f "$ROOT/current")")"
+  exit 0
+fi
+
+tag=$1
+[[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "a release tag looks like v2.0.0"
+
+add_repo() { # name, key url, apt line
+  install -d -m 755 /etc/apt/keyrings
+  curl -fsSL "$2" | gpg --dearmor --yes -o "/etc/apt/keyrings/$1.gpg"
+  echo "deb [signed-by=/etc/apt/keyrings/$1.gpg] $3" >"/etc/apt/sources.list.d/$1.list"
+}
+
+first_run() {
+  [[ -n ${DOMAIN:-} ]] || die "first install needs DOMAIN=your.domain"
+  apt-get update
+  apt-get install -y ca-certificates curl gpg openssl
+  add_repo nodesource https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key \
+    "https://deb.nodesource.com/node_24.x nodistro main"
+  add_repo caddy https://dl.cloudsmith.io/public/caddy/stable/gpg.key \
+    "https://dl.cloudsmith.io/public/caddy/stable/deb/debian any-version main"
+  apt-get update
+  apt-get install -y nodejs postgresql-16 caddy
+  npm install --global "pnpm@$PNPM_VERSION"
+
+  id ticket-alerts >/dev/null 2>&1 || useradd --system --home "$ROOT" ticket-alerts
+  install -d -m 755 "$ROOT/releases"
+
+  local db_password
+  db_password=$(openssl rand -hex 24)
+  sudo -u postgres psql -v ON_ERROR_STOP=1 <<SQL
+CREATE USER ticket_alerts WITH PASSWORD '$db_password';
+CREATE DATABASE ticket_alerts OWNER ticket_alerts;
+SQL
+
+  (
+    umask 077
+    cat >"$ENV_FILE" <<ENV
+NODE_ENV=production
+HOST=127.0.0.1
+PORT=3000
+APP_URL=https://$DOMAIN
+DATABASE_URL=postgresql://ticket_alerts:$db_password@localhost:5432/ticket_alerts
+JWT_SECRET=$(openssl rand -hex 32)
+ALLOW_SIGNUP=false
+WEB_DIR=$ROOT/current/apps/web/out
+NTFY_SERVER=https://ntfy.sh
+VAPID_SUBJECT=mailto:${ADMIN_EMAIL:-admin@$DOMAIN}
+ENV
+  )
+
+  sed "s/__DOMAIN__/$DOMAIN/" "$here/Caddyfile" >/etc/caddy/Caddyfile
+  systemctl reload caddy
+  cp "$here/ticket-alerts.service" /etc/systemd/system/
+  systemctl daemon-reload
+  systemctl enable ticket-alerts
+
+  install -d -o postgres -m 700 /var/backups/ticket-alerts
+  cat >/etc/cron.d/ticket-alerts-backup <<'CRON'
+0 3 * * * postgres pg_dump -Fc ticket_alerts > /var/backups/ticket-alerts/$(date +\%F).dump && find /var/backups/ticket-alerts -name '*.dump' -mtime +6 -delete
+CRON
+}
+
+[[ -f $ENV_FILE ]] || first_run
+
+release=$ROOT/releases/$tag
+if [[ ! -d $release ]]; then
+  work=$(mktemp -d)
+  trap 'rm -rf "$work"' EXIT
+  curl -fsSL -o "$work/release.tar.gz" \
+    "https://github.com/$REPO/releases/download/$tag/ticket-alerts-$tag.tar.gz"
+  install -d -m 755 "$work/app"
+  tar -xzf "$work/release.tar.gz" -C "$work/app"
+  (cd "$work/app" && pnpm install --prod --frozen-lockfile --filter 'api...')
+  mv "$work/app" "$release"
+  chmod 755 "$release"
+fi
+
+set -a
+# shellcheck source=/dev/null
+. "$ENV_FILE"
+set +a
+# Browser-alert keys are made once, after the first install of the packages.
+if ! grep -q '^VAPID_PUBLIC_KEY=' "$ENV_FILE"; then
+  (cd "$release/apps/api" && node -e '
+    const keys = require("web-push").generateVAPIDKeys();
+    console.log(`VAPID_PUBLIC_KEY=${keys.publicKey}\nVAPID_PRIVATE_KEY=${keys.privateKey}`);
+  ') >>"$ENV_FILE"
+fi
+(cd "$release/apps/api" && ./node_modules/.bin/prisma migrate deploy)
+
+previous=$(readlink -f "$ROOT/current" 2>/dev/null || true)
+if activate "$release"; then
+  if [[ -n $previous && $previous != "$release" ]]; then ln -sfn "$previous" "$ROOT/previous"; fi
+  echo "installed $tag"
+else
+  if [[ -n $previous && -d $previous ]]; then activate "$previous" || true; fi
+  die "$tag did not become healthy; see: journalctl -u ticket-alerts -n 100"
+fi
