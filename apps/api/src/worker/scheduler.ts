@@ -62,7 +62,8 @@ export function createScheduler(options: SchedulerOptions) {
         update: { ...health, warned: false },
       });
       if (loaded.kind === "movie") {
-        discovered.set(target.scope.slice("movie:".length), loaded.result.formats);
+        // The scope is "movie:<city>:<eventCode>".
+        discovered.set(target.scope.split(":")[2] as string, loaded.result.formats);
       }
       // A problem in our own processing is not the page's fault, so it does not count against it.
       await onPage(target, loaded, watches).catch((error) =>

@@ -208,7 +208,7 @@ A watch is a nested document: movie, theatres, dates and a list of options, each
 ### Keys that make alerts idempotent
 
 - **Show key** = `site | venueCode | eventCode | YYYYMMDD | HH:MM`, for example `bookmyshow|ALUC|ET00526401|20261226|19:30`. `eventCode` already encodes the movie, language and format.
-- **Page key** = `bms | venue or movie | code | date`, for example `bms|venue|ALUC|2026-12-26`. Two watches needing the same page share one load.
+- **Page key** = `bms | venue | code | date` or `bms | movie | city | code | date`, for example `bms|venue|ALUC|2026-12-26`. Two watches needing the same page share one load.
 - **Scope** = `venue:<code>` or `movie:<eventCode>`. A date counts as open for a watch if any of its scopes reports it open.
 
 ## API specification
@@ -357,6 +357,7 @@ Every 2 seconds the scheduler recomputes targets and starts the due ones:
 - **ntfy:** POST JSON to `NTFY_SERVER` with the user’s topic. Priority 5 for show and date alerts (can ring through Do Not Disturb), 3 for health warnings. A “Book now” action opens the booking page.
 - **Web Push:** `web-push` with VAPID keys to every saved subscription; 404 or 410 deletes the dead subscription. The service worker shows the notification and opens the URL on tap.
 - Every attempt is stored in `Alert` with the channels that succeeded, so “not delivered” is visible in Activity.
+- An alert no channel accepted is retried every 5 minutes for up to an hour (test alerts are not).
 
 ## Local development in VS Code
 
@@ -569,7 +570,7 @@ V2 replaces v1 on the existing Oracle server: GitHub Actions builds a release bu
 
 1. Merge to `main`, then tag: `git tag v2.0.0 && git push --tags`.
 2. A `release.yml` workflow builds the web export and the API, and attaches `ticket-alerts-v2.0.0.tar.gz` to a GitHub Release: `apps/web/out`, `apps/api/dist`, `apps/api/prisma`, `packages/shared/dist`, the `package.json` files and `pnpm-lock.yaml` (packed by `deploy/bundle.sh`), plus the files in `deploy/`. Building in CI avoids running a Next.js build on a 1 GB server.
-3. On the server, with `install.sh`, `Caddyfile` and `ticket-alerts.service` from the release in one folder: `sudo DOMAIN=your.domain ./install.sh v2.0.0` the first time, `sudo ./install.sh v2.0.1` after. The repository must be public, or download the bundle by hand.
+3. On the server, with `install.sh`, `Caddyfile` and `ticket-alerts.service` from the release in one folder: `sudo DOMAIN=your.domain bash install.sh v2.0.0` the first time, `sudo bash install.sh v2.0.1` after. The repository must be public, or download the bundle by hand.
 
 ### What `install.sh` does
 
@@ -591,7 +592,7 @@ V2 replaces v1 on the existing Oracle server: GitHub Actions builds a release bu
 
 ### Rollback
 
-`sudo deploy/install.sh --rollback` points `current` at the previous release and restarts. Migrations are written to be additive (new columns nullable or with defaults), so the older code still runs against the newer schema.
+`sudo bash install.sh --rollback` points `current` at the previous release and restarts. Migrations are written to be additive (new columns nullable or with defaults), so the older code still runs against the newer schema.
 
 ### Operations
 

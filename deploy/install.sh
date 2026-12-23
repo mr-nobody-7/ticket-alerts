@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Installs a release on an Ubuntu 24.04 server, or goes back to the previous one.
-#   sudo DOMAIN=alerts.example.com ./install.sh v2.0.0    first install
-#   sudo ./install.sh v2.0.1                              update
-#   sudo ./install.sh --rollback
+#   sudo DOMAIN=alerts.example.com bash install.sh v2.0.0    first install
+#   sudo bash install.sh v2.0.1                              update
+#   sudo bash install.sh --rollback
 set -euo pipefail
 
 REPO=${REPO:-mr-nobody-7/ticket-alerts}
@@ -49,6 +49,8 @@ add_repo() { # name, key url, apt line
 
 first_run() {
   [[ -n ${DOMAIN:-} ]] || die "first install needs DOMAIN=your.domain"
+  [[ -f $here/Caddyfile && -f $here/ticket-alerts.service ]] ||
+    die "put Caddyfile and ticket-alerts.service next to install.sh"
   apt-get update
   apt-get install -y ca-certificates curl gpg openssl
   add_repo nodesource https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key \
@@ -57,21 +59,32 @@ first_run() {
     "https://dl.cloudsmith.io/public/caddy/stable/deb/debian any-version main"
   apt-get update
   apt-get install -y nodejs postgresql-16 caddy
-  npm install --global "pnpm@$PNPM_VERSION"
+  local arch=x64
+  [[ $(uname -m) == aarch64 ]] && arch=arm64
+  curl -fsSL -o /usr/local/bin/pnpm \
+    "https://github.com/pnpm/pnpm/releases/download/v$PNPM_VERSION/pnpm-linux-$arch"
+  chmod 755 /usr/local/bin/pnpm
 
   id ticket-alerts >/dev/null 2>&1 || useradd --system --home "$ROOT" ticket-alerts
   install -d -m 755 "$ROOT/releases"
 
-  local db_password
-  db_password=$(openssl rand -hex 24)
-  sudo -u postgres psql -v ON_ERROR_STOP=1 <<SQL
-CREATE USER ticket_alerts WITH PASSWORD '$db_password';
-CREATE DATABASE ticket_alerts OWNER ticket_alerts;
-SQL
+  # Every step is safe to repeat, so a first install that failed partway can simply be rerun.
+  if [[ -f $ENV_FILE ]]; then
+    grep -q '^JWT_SECRET=' "$ENV_FILE" || die "$ENV_FILE is from something else; move it away first"
+  else
+    local db_password role_sql
+    db_password=$(openssl rand -hex 24)
+    role_sql="CREATE ROLE ticket_alerts LOGIN PASSWORD '$db_password'"
+    if sudo -u postgres psql -tAc "SELECT 1 FROM pg_roles WHERE rolname='ticket_alerts'" | grep -q 1; then
+      role_sql="ALTER ROLE ticket_alerts PASSWORD '$db_password'"
+    fi
+    sudo -u postgres psql -v ON_ERROR_STOP=1 -c "$role_sql"
+    sudo -u postgres psql -tAc "SELECT 1 FROM pg_database WHERE datname='ticket_alerts'" | grep -q 1 ||
+      sudo -u postgres createdb -O ticket_alerts ticket_alerts
 
-  (
-    umask 077
-    cat >"$ENV_FILE" <<ENV
+    (
+      umask 077
+      cat >"$ENV_FILE" <<ENV
 NODE_ENV=production
 HOST=127.0.0.1
 PORT=3000
@@ -83,7 +96,8 @@ WEB_DIR=$ROOT/current/apps/web/out
 NTFY_SERVER=https://ntfy.sh
 VAPID_SUBJECT=mailto:${ADMIN_EMAIL:-admin@$DOMAIN}
 ENV
-  )
+    )
+  fi
 
   sed "s/__DOMAIN__/$DOMAIN/" "$here/Caddyfile" >/etc/caddy/Caddyfile
   systemctl reload caddy
@@ -95,9 +109,11 @@ ENV
   cat >/etc/cron.d/ticket-alerts-backup <<'CRON'
 0 3 * * * postgres pg_dump -Fc ticket_alerts > /var/backups/ticket-alerts/$(date +\%F).dump && find /var/backups/ticket-alerts -name '*.dump' -mtime +6 -delete
 CRON
+  # Written last: only now is the setup complete.
+  touch "$ROOT/.installed"
 }
 
-[[ -f $ENV_FILE ]] || first_run
+[[ -f $ROOT/.installed ]] || first_run
 
 release=$ROOT/releases/$tag
 if [[ ! -d $release ]]; then
@@ -125,7 +141,8 @@ if ! grep -q '^VAPID_PUBLIC_KEY=' "$ENV_FILE"; then
 fi
 (cd "$release/apps/api" && ./node_modules/.bin/prisma migrate deploy)
 
-previous=$(readlink -f "$ROOT/current" 2>/dev/null || true)
+previous=
+if [[ -L $ROOT/current ]]; then previous=$(readlink -f "$ROOT/current"); fi
 if activate "$release"; then
   if [[ -n $previous && $previous != "$release" ]]; then ln -sfn "$previous" "$ROOT/previous"; fi
   echo "installed $tag"

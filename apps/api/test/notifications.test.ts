@@ -2,7 +2,7 @@ import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createApp } from "../src/app.js";
-import { createDeliver, type SendPush } from "../src/worker/deliver.js";
+import { createDeliver, retryUndelivered, type SendPush } from "../src/worker/deliver.js";
 import { emptyDb } from "./db.js";
 import { config, db, signedIn } from "./helpers.js";
 
@@ -81,6 +81,29 @@ describe("delivery", () => {
     await createDeliver(db, settings, null)(alert);
     expect(sent[0]).toMatchObject({ priority: 3 });
     expect((await db.alert.findUnique({ where: { id: alert.id } }))?.delivered).toBe("");
+  });
+});
+
+describe("retry", () => {
+  it("resends what nothing accepted, only while it is recent", async () => {
+    const { user } = await setup();
+    await user.put("/api/me/settings").send({ ntfyTopic: "t" });
+    const { id } = await db.user.findFirstOrThrow();
+    const at = (minutesAgo: number, title: string) =>
+      db.alert.create({
+        data: {
+          userId: id,
+          kind: "shows",
+          title,
+          body: "b",
+          createdAt: new Date(Date.now() - minutesAgo * 60_000),
+        },
+      });
+    await at(0, "still sending");
+    await at(10, "missed");
+    await at(120, "too old");
+    await retryUndelivered(db, createDeliver(db, settings, null));
+    expect(sent.map((s) => s.title)).toEqual(["missed"]);
   });
 });
 

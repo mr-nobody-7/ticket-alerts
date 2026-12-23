@@ -92,3 +92,26 @@ export function createDeliver(
     return channels;
   };
 }
+
+const RETRY_AFTER_MS = 2 * 60_000;
+const GIVE_UP_AFTER_MS = 60 * 60_000;
+
+/** Sends alerts nothing accepted, for example after an ntfy outage or a restart mid-send. */
+export async function retryUndelivered(
+  db: PrismaClient,
+  deliver: (alert: Alert) => Promise<unknown>,
+  now = Date.now(),
+) {
+  const alerts = await db.alert.findMany({
+    where: {
+      delivered: "",
+      kind: { not: "test" },
+      createdAt: { gt: new Date(now - GIVE_UP_AFTER_MS), lt: new Date(now - RETRY_AFTER_MS) },
+      user: { OR: [{ ntfyTopic: { not: null } }, { pushSubscriptions: { some: {} } }] },
+    },
+    orderBy: { createdAt: "asc" },
+    take: 20,
+  });
+  for (const alert of alerts)
+    await deliver(alert).catch((error) => console.error("Delivery failed:", error));
+}

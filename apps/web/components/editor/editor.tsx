@@ -188,7 +188,14 @@ export function Editor({ watch }: { watch?: Watch }) {
               onChange={(codes) => {
                 // Keep removed theatres on offer, so a tap can bring them back.
                 setNearby(theatreChoices);
-                set({ theatres: theatreChoices.filter((t) => codes.includes(t.code)) });
+                set({
+                  theatres: theatreChoices.filter((t) => codes.includes(t.code)),
+                  // An option must not keep pointing at a theatre that was removed.
+                  options: draft.options.map((o) => ({
+                    ...o,
+                    theatres: o.theatres.filter((code) => codes.includes(code)),
+                  })),
+                });
               }}
             />
           ) : (

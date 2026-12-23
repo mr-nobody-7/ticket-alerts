@@ -1,16 +1,36 @@
 // /api/watches. Every query includes the user id from the token, so one user can never reach
 // another's watch: it looks like it does not exist.
 
-import type { Watch } from "@prisma/client";
+import type { PrismaClient, Watch } from "@prisma/client";
 import { WatchSpec } from "@ta/shared";
 import { Router } from "express";
 import { z } from "zod";
 import type { Deps } from "../app.js";
 import { requireUser } from "../auth/session.js";
+import { istDate } from "../core/dates.js";
+import { planTargets } from "../core/planner.js";
 import { HttpError } from "../errors.js";
 import { watchStatus } from "./status.js";
 
 const EnabledBody = z.object({ enabled: z.boolean() });
+
+/**
+ * Drops state about pages or words the watch no longer has. Otherwise an old theatre's open date
+ * would hide the new one's opening, and a changed word watch would never alert again.
+ */
+function forgetStale(db: PrismaClient, watchId: string, before: WatchSpec, after: WatchSpec) {
+  const source = (s: WatchSpec) =>
+    JSON.stringify([s.city, s.movie?.eventCode, s.theatres.map((t) => t.code).sort()]);
+  const stale = [];
+  if (source(before) !== source(after)) {
+    const pages = planTargets([{ id: watchId, spec: after }], { base: "", today: istDate() });
+    const scope = { notIn: pages.map((p) => p.scope) };
+    stale.push(db.dateState.deleteMany({ where: { watchId, scope } }));
+  }
+  if (JSON.stringify(before.generic) !== JSON.stringify(after.generic))
+    stale.push(db.seenShow.deleteMany({ where: { watchId, showKey: "page" } }));
+  return stale;
+}
 
 export function watchRoutes({ db, config, checkNow = () => {} }: Deps) {
   const router = Router();
@@ -54,8 +74,12 @@ export function watchRoutes({ db, config, checkNow = () => {} }: Deps) {
 
   router.put("/:id", async (req, res) => {
     const spec = WatchSpec.parse(req.body);
-    const { id } = await own(req.params.id, res.locals.userId);
-    const watch = await db.watch.update({ where: { id }, data: { name: spec.name, spec } });
+    const before = await own(req.params.id, res.locals.userId);
+    const { id } = before;
+    const [watch] = await db.$transaction([
+      db.watch.update({ where: { id }, data: { name: spec.name, spec } }),
+      ...forgetStale(db, id, before.spec as WatchSpec, spec),
+    ]);
     checkNow(id);
     res.json(await present(watch));
   });
