@@ -34,6 +34,25 @@ One Node process serves the API, the built web pages and the worker.
 
 The design, API and data model are described in [docs/ENGINEERING.md](docs/ENGINEERING.md).
 
+## Try it
+
+The demo runs the whole app against an invented booking site, so nothing is sent to BookMyShow and
+alerts are printed in your terminal. It needs Node 24, pnpm 10 and Docker.
+
+```bash
+pnpm install
+```
+
+```bash
+docker compose -f docker-compose.dev.yml up -d --wait
+```
+
+```bash
+pnpm demo
+```
+
+Then open http://localhost:3100.
+
 ## Run it locally
 
 You need Node 24, pnpm 10 and Docker.
