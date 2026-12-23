@@ -51,3 +51,8 @@ describe("WatchSpec", () => {
     ).toBe(true);
   });
 });
+
+it("refuses path tricks in values that become part of a fetched address", () => {
+  const bad = { ...valid, theatres: [{ code: "../admin", name: "x" }] };
+  expect(messages(bad)).toContain("Only letters, numbers, - and _ are allowed here");
+});
