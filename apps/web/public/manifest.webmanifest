@@ -1,7 +1,7 @@
 {
   "name": "Ticket Alerts",
   "short_name": "Alerts",
-  "start_url": "/",
+  "start_url": "/watches",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#5b3df5",

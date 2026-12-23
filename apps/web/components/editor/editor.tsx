@@ -67,7 +67,7 @@ export function Editor({ watch }: { watch?: Watch }) {
     onSuccess: async () => {
       await queries.invalidateQueries();
       toast.success("Saved. Checking now.");
-      router.push("/");
+      router.push("/watches");
     },
   });
 

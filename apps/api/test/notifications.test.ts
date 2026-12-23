@@ -60,7 +60,7 @@ describe("delivery", () => {
     expect(sent[0]).toMatchObject({
       topic: "asha-topic",
       priority: 5,
-      actions: [{ label: "Book now", url: config.APP_URL }],
+      actions: [{ label: "Book now", url: `${config.APP_URL}/activity` }],
     });
     expect((await db.pushSubscription.findMany()).map((s) => s.endpoint)).toEqual([
       subscription("live").endpoint,

@@ -13,7 +13,7 @@ import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 const TABS = [
-  { href: "/", label: "Watches", icon: BellIcon },
+  { href: "/watches", label: "Watches", icon: BellIcon },
   { href: "/activity", label: "Activity", icon: HistoryIcon },
   { href: "/settings", label: "Settings", icon: SettingsIcon },
 ];

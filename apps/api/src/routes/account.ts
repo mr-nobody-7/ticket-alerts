@@ -68,7 +68,7 @@ export function accountRoutes(deps: Deps) {
         kind: "test",
         title: "Test alert",
         body: "Alerts from Ticket Alerts will look like this.",
-        url: config.APP_URL,
+        url: `${config.APP_URL}/activity`,
       },
     });
     const delivered = await deliver(alert);

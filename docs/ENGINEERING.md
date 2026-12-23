@@ -152,7 +152,7 @@ The stack is Next.js, TypeScript, shadcn/ui, TanStack Query, Express 5, Zod, Pri
 ticket-alerts/
 ├─ apps/
 │  ├─ web/                 Next.js app (static export)
-│  │  ├─ app/              routes: /, /login, /forgot, /reset, /edit, /activity, /settings
+│  │  ├─ app/              routes: / (landing), /watches, /login, /forgot, /reset, /edit, /activity, /settings
 │  │  ├─ components/ui/    shadcn components (generated, then owned)
 │  │  ├─ components/       app components: watch-card, option-editor, chip-input…
 │  │  ├─ lib/              api client, query hooks, push helpers
