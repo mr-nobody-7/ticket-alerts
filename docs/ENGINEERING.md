@@ -2,11 +2,11 @@
 
 ## Overview
 
-Ticket Alerts v2 is a TypeScript rebuild of a working Python prototype: it watches BookMyShow pages and pushes a phone alert the moment shows matching a user’s combination of movie, theatre, date, format, language and time open for booking.
+Ticket Alerts is a TypeScript app, built after a working Python prototype: it watches BookMyShow pages and pushes a phone alert the moment shows matching a user’s combination of movie, theatre, date, format, language and time open for booking.
 
 This document describes what the app does and how it is built.
 
-Facts carried over from v1, verified against live BookMyShow pages and an Oracle server in Hyderabad:
+Facts carried over from the prototype, verified against live BookMyShow pages and an Oracle server in Hyderabad:
 
 - Every BookMyShow theatre and movie page embeds its full showtime data as JSON in `window.__INITIAL_STATE__`.
 - A date that isn’t open yet silently redirects to the nearest open date; the served date must be read from the data, not the URL.
@@ -28,14 +28,14 @@ Popular releases sell out the best seats (Dolby, IMAX, PCX, evening shows) withi
 
 ### Goals and non-goals
 
-| Goals (v2) | Non-goals (v2) |
+| Goals (version 1) | Non-goals (version 1) |
 | --- | --- |
 | Alert on any combination of movie × theatre × date × format × language × time | Booking or paying for tickets |
 | Watch dates that aren’t open yet; alert when they open | Seat-map level alerts (specific rows or seats) |
 | Alert each show once; again only if a sold-out show frees up | Public sign-up at scale or a paid product |
 | Email + password accounts; change and reset password | SMS or phone OTP login (not free in India) |
 | Installable phone app (PWA) with alarm-style alerts | Native Android or iOS app |
-| Runs on Oracle Cloud’s free tier; ₹0 per month | District support (planned for v2.1) |
+| Runs on Oracle Cloud’s free tier; ₹0 per month | District support (planned for version 1.1) |
 
 ### User stories
 
@@ -515,7 +515,7 @@ Tests use a fixture builder (`test/fixtures.ts`) that produces pages with the sa
 
 ### Bugs the tests must keep fixed
 
-- Language and theatre names compared case-sensitively (“english” vs “English”): v1 shipped this bug; the matcher tests cover every condition with mixed case.
+- Language and theatre names compared case-sensitively (“english” vs “English”): the prototype shipped this bug; the matcher tests cover every condition with mixed case.
 - A closed date’s redirected shows counted for the requested date.
 - The same show alerting twice on consecutive checks.
 
@@ -568,13 +568,13 @@ The `migrate diff --exit-code` step fails the build if someone edits `schema.pri
 
 ## Deployment
 
-V2 replaces v1 on the existing Oracle server: GitHub Actions builds a release bundle for each version tag, and the server installs it into its own folder, so rolling back is switching one link.
+Version 1 replaces the prototype on the existing Oracle server: GitHub Actions builds a release bundle for each version tag, and the server installs it into its own folder, so rolling back is switching one link.
 
 ### Release flow
 
-1. Merge to `main`, then tag: `git tag v2.0.0 && git push --tags`.
-2. A `release.yml` workflow builds the web export and the API, and attaches `ticket-alerts-v2.0.0.tar.gz` to a GitHub Release: `apps/web/out`, `apps/api/dist`, `apps/api/prisma`, `packages/shared/dist`, the `package.json` files and `pnpm-lock.yaml` (packed by `deploy/bundle.sh`), plus the files in `deploy/`. Building in CI avoids running a Next.js build on a 1 GB server.
-3. On the server, with `install.sh`, `Caddyfile` and `ticket-alerts.service` from the release in one folder: `sudo DOMAIN=your.domain bash install.sh v2.0.0` the first time, `sudo bash install.sh v2.0.1` after. The repository must be public, or download the bundle by hand.
+1. Merge to `main`, then tag: `git tag v1.0.0 && git push --tags`.
+2. A `release.yml` workflow builds the web export and the API, and attaches `ticket-alerts-v1.0.0.tar.gz` to a GitHub Release: `apps/web/out`, `apps/api/dist`, `apps/api/prisma`, `packages/shared/dist`, the `package.json` files and `pnpm-lock.yaml` (packed by `deploy/bundle.sh`), plus the files in `deploy/`. Building in CI avoids running a Next.js build on a 1 GB server.
+3. On the server, with `install.sh`, `Caddyfile` and `ticket-alerts.service` from the release in one folder: `sudo DOMAIN=your.domain bash install.sh v1.0.0` the first time, `sudo bash install.sh v1.0.1` after. The repository must be public, or download the bundle by hand.
 
 ### What `install.sh` does
 
@@ -587,11 +587,11 @@ V2 replaces v1 on the existing Oracle server: GitHub Actions builds a release bu
   5. Checks `/api/health`; if it fails, points `current` back to the previous release and restarts it.
 - The Caddyfile proxies the domain to `127.0.0.1:3000` with automatic HTTPS.
 
-### Cutting over from v1
+### Replacing the prototype
 
-1. Note your v1 watches (a screenshot of the Watches screen is enough).
-2. Stop v1: `sudo systemctl disable --now ticket-alerts`, then rename its unit file so the v2 unit can take the name. Keep the v1 folder for a week.
-3. Run `install.sh` for v2, open the site, create your account (the first account can always sign up), and set `ALLOW_SIGNUP=false` afterwards if only invited friends should join.
+1. Note the prototype’s watches (a screenshot of the Watches screen is enough).
+2. Stop the prototype: `sudo systemctl disable --now ticket-alerts`, then rename its unit file so the new unit can take the name. Keep the prototype’s folder for a week.
+3. Run `install.sh`, open the site, create your account (the first account can always sign up), and set `ALLOW_SIGNUP=false` afterwards if only invited friends should join.
 4. Set your ntfy topic in Settings (the same topic keeps your phone subscription working), send a test alert, and recreate your watches.
 
 ### Rollback

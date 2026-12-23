@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Installs a release on an Ubuntu 24.04 server, or goes back to the previous one.
-#   sudo DOMAIN=alerts.example.com bash install.sh v2.0.0    first install
-#   sudo bash install.sh v2.0.1                              update
+#   sudo DOMAIN=alerts.example.com bash install.sh v1.0.0    first install
+#   sudo bash install.sh v1.0.1                              update
 #   sudo bash install.sh --rollback
 set -euo pipefail
 
@@ -39,7 +39,7 @@ if [[ $1 == --rollback ]]; then
 fi
 
 tag=$1
-[[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "a release tag looks like v2.0.0"
+[[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "a release tag looks like v1.0.0"
 
 add_repo() { # name, key url, apt line
   install -d -m 755 /etc/apt/keyrings
