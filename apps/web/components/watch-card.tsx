@@ -86,7 +86,11 @@ export function WatchCard({ watch }: { watch: Watch }) {
                 <Badge variant={status.openDays.includes(date) ? "default" : "outline"}>
                   {formatDay(date)}
                   <span className="sr-only">
-                    {status.openDays.includes(date) ? " open for booking" : " not open yet"}
+                    {status.openDays.includes(date)
+                      ? " open for booking"
+                      : status.lastCheck
+                        ? " not open yet"
+                        : " not checked yet"}
                   </span>
                 </Badge>
               </li>

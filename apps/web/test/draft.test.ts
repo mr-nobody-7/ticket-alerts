@@ -31,6 +31,7 @@ describe("filling the editor from a link", () => {
       { kind: "generic", url: "https://b.example/" },
     );
     expect(next.generic).toEqual({ ...words, url: "https://b.example/" });
+    expect(next.name).toBe("b.example");
   });
 
   it("joins suggestions without repeats", () => {

@@ -24,7 +24,7 @@ function ResetForm() {
     mutationFn: (body: { token: string; password: string }) => api("/auth/reset", "POST", body),
     onSuccess: () => {
       queries.clear();
-      router.replace("/");
+      router.replace("/watches");
     },
   });
   const { errors } = form.formState;

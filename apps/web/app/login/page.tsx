@@ -29,7 +29,7 @@ export default function LoginPage() {
     mutationFn: (body: Credentials) => api(`/auth/${mode}`, "POST", body),
     onSuccess: () => {
       queries.clear();
-      router.replace("/");
+      router.replace("/watches");
     },
   });
   const { errors } = form.formState;
