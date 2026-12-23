@@ -13,7 +13,8 @@
     "typecheck": "pnpm --filter @ta/shared build && pnpm -r typecheck",
     "test": "pnpm --filter @ta/shared build && pnpm -r test",
     "dev": "pnpm --filter @ta/shared build && pnpm -r --parallel dev",
-    "build": "pnpm -r build"
+    "build": "pnpm -r build",
+    "demo": "pnpm --filter @ta/shared build && pnpm --filter web build && pnpm --filter api demo"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",

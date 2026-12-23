@@ -74,7 +74,7 @@ export function moviePage(p: {
   dates?: Record<string, boolean>;
   eventCode: string;
   formats: { eventCode: string; language: string; format: string }[];
-  venues: { code: string; name: string; shows: FixtureShow[] }[];
+  venues: { code: string; name: string; slug?: string; shows: FixtureShow[] }[];
 }) {
   const current = p.formats.find((f) => f.eventCode === p.eventCode);
   return page({
@@ -125,6 +125,10 @@ export function moviePage(p: {
                       data: p.venues.map((v) => ({
                         type: "venue-card",
                         additionalData: { venueCode: v.code, venueName: v.name },
+                        // The real card's header links to the theatre's own page.
+                        header: v.slug
+                          ? [{ href: `/cinemas/hyderabad/${v.slug}/buytickets/${v.code}` }]
+                          : undefined,
                         showtimesSections: [
                           {
                             additionalData: { eventCode: p.eventCode },
