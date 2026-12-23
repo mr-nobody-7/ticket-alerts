@@ -1,4 +1,4 @@
-# Ticket Alerts — Engineering Docs
+# How Ticket Alerts works
 
 ## Overview
 
@@ -36,19 +36,6 @@ Popular releases sell out the best seats (Dolby, IMAX, PCX, evening shows) withi
 | Email + password accounts; change and reset password | SMS or phone OTP login (not free in India) |
 | Installable phone app (PWA) with alarm-style alerts | Native Android or iOS app |
 | Runs on Oracle Cloud’s free tier; ₹0 per month | District support (planned for version 1.1) |
-
-### User stories
-
-1. As a user, I paste a BookMyShow movie or theatre link and the app fills in the movie, theatre, city and open dates.
-2. As a user, I pick dates, including dates that aren’t open yet.
-3. As a user, I describe what counts as a match with one or more options, for example “Dolby Cinema after 6 PM at ALLU” or “PCX any time at Prasads”.
-4. As a user, I preview what matches right now before I save.
-5. As a user, I get a phone alert with a Book now button within about 2 minutes of a match appearing.
-6. As a user, I get an alert when a watched date opens for booking.
-7. As a user, I pause, resume, edit and delete watches.
-8. As a user, I see alert history and whether each watched page is loading fine.
-9. As a user, I sign up, log in, change my password and reset a forgotten password by email.
-10. As a user, I get a warning if a page keeps failing, so alerts never stop silently.
 
 ### Functional requirements
 
@@ -103,22 +90,6 @@ One Node process on one server serves the web app, the API and the polling worke
 | Phone alerts | ntfy + Web Push | SMS, WhatsApp | Free; ntfy can override Do Not Disturb |
 | Auth | Email + password, JWT access + rotating refresh token | Sessions in Redis; OAuth only | Simple, stateless checks; reuse detection on refresh |
 
-*Diagram: One small server runs everything; only the worker talks to BookMyShow (system architecture · 1 server, 4 outside services)*
-
-Phone · Web app (PWA) · ntfy app · receives alerts\
-Oracle server · Always Free\
-Caddy · HTTPS via Let’s Encrypt\
-Node process\
-Express API · auth, watches · resolve, preview · serves web app\
-Worker · planner · scheduler · matcher, notifier\
-PostgreSQL 16 · users, watches, seen shows, alerts\
-BookMyShow · theatre + movie pages\
-ntfy.sh · alarm-style alerts\
-Browser push service · Web Push (VAPID)\
-Brevo · password-reset emails\
-HTTPS\
-polled, max 12 loads per minute
-
 The phone only talks to Caddy; the worker is the only part that loads BookMyShow pages, and alerts leave through ntfy and Web Push.
 
 ## Tech stack and repository
@@ -170,9 +141,9 @@ ticket-alerts/
 ├─ packages/
 │  └─ shared/              Zod schemas + types used by web and api (WatchSpec, Option…)
 ├─ deploy/                install.sh, Caddyfile, ticket-alerts.service
-├─ docs/                  this document, exported as Markdown
+├─ docs/                  this document and the security review
 ├─ docker-compose.dev.yml local Postgres
-├─ .github/workflows/ci.yml
+├─ .github/workflows/     ci, install test, release, live page
 ├─ biome.json
 └─ pnpm-workspace.yaml
 ```
@@ -360,114 +331,6 @@ Every 2 seconds the scheduler recomputes targets and starts the due ones:
 - Every attempt is stored in `Alert` with the channels that succeeded, so “not delivered” is visible in Activity.
 - An alert no channel accepted is retried every 5 minutes for up to an hour (test alerts are not).
 
-## Local development in VS Code
-
-One command (`pnpm dev`) runs the API with hot reload on port 3100 and the Next.js app on port 3001; Postgres runs in Docker.
-
-### Prerequisites (all free)
-
-| Tool | Version | Install |
-| --- | --- | --- |
-| Git | any recent | git-scm.com |
-| Node.js | 24 LTS | fnm or nvm, then `nvm install 24` (or `fnm install 24`) |
-| pnpm | 10 | `curl -fsSL https://get.pnpm.io/install.sh \| env PNPM_VERSION=10.32.1 sh -` |
-| Docker Desktop | any recent | Free for personal use; runs Postgres. Alternative: install PostgreSQL 16 directly |
-| VS Code | any recent | code.visualstudio.com |
-| ntfy app | Play Store | To receive test alerts on your phone |
-
-### VS Code extensions
-
-- **Biome** (biomejs.biome): lint and format on save
-- **Prisma** (Prisma.prisma): schema highlighting and formatting
-- **Tailwind CSS IntelliSense** (bradlc.vscode-tailwindcss): class autocomplete
-- **Vitest** (vitest.explorer): run tests from the sidebar
-- **Docker** (ms-azuretools.vscode-docker)
-- **Error Lens** (usernamehw.errorlens): optional, shows errors inline
-
-Commit `.vscode/extensions.json` with these as recommendations, and `.vscode/settings.json` with `"editor.formatOnSave": true` and `"editor.defaultFormatter": "biomejs.biome"`.
-
-### First-time setup
-
-1. Create the repo on GitHub (`ticket-alerts`), clone it, open the folder in VS Code.
-2. Create the workspace: root `package.json`, `pnpm-workspace.yaml` (`apps/*`, `packages/*`), `biome.json`, `.gitignore`, `.nvmrc` with `24`.
-3. Start Postgres:
-
-   ```
-   docker compose -f docker-compose.dev.yml up -d
-   ```
-
-   The compose file runs `postgres:16-alpine` on port 5432 with user `ta`, password `ta`, database `ticket_alerts`, and a named volume.
-4. Create `apps/api/.env` (never committed; `apps/api/.env.example` is committed):
-
-   ```
-   DATABASE_URL=postgresql://ta:ta@localhost:5432/ticket_alerts
-   JWT_SECRET=<run: openssl rand -hex 32>
-   PORT=3100
-   APP_URL=http://localhost:3001
-   ALLOW_SIGNUP=true
-   RUN_WORKER=true
-   BMS_BASE=https://in.bookmyshow.com
-   FETCH_MODE=impit
-   MAX_LOADS_PER_MIN=6
-   NTFY_SERVER=https://ntfy.sh
-   VAPID_PUBLIC_KEY=<from: pnpm dlx web-push generate-vapid-keys>
-   VAPID_PRIVATE_KEY=<same command>
-   VAPID_SUBJECT=mailto:you@example.com
-   # optional: BREVO_API_KEY=, MAIL_FROM=
-   ```
-5. Install and migrate:
-
-   ```
-   pnpm install
-   pnpm --filter api exec prisma migrate dev
-   ```
-6. Run everything: `pnpm dev`, then open http://localhost:3001. `next dev` rewrites `/api/*` to `http://localhost:3100`, so the browser sees one origin and cookies work exactly as in production.
-
-### Setting up shadcn/ui
-
-Run these inside `apps/web` after creating the Next.js app with Tailwind v4:
-
-```
-pnpm dlx shadcn@latest init
-pnpm dlx shadcn@latest add button input label card badge form select switch toggle-group checkbox \
-  dialog alert-dialog dropdown-menu sheet popover command calendar separator skeleton sonner tabs
-```
-
-- Choose the **New York** style and **neutral** base colour, then set the brand colour in `app/globals.css`: `--primary` violet `#5b3df5`, plus a coral accent `#ff6a4d` for the logo gradient. Dark mode follows the phone’s setting.
-- shadcn copies component source into `components/ui/`. Treat it as your code: restyle freely, but keep app-specific components in `components/`.
-- Static export works with every component above; none needs a server.
-
-Where each component is used:
-
-| Screen | shadcn components |
-| --- | --- |
-| Login, sign-up, forgot, reset | Card, Form, Input, Label, Button, Tabs (login / create account) |
-| Watches list | Card, Badge (status), DropdownMenu (edit, pause, forget, delete), AlertDialog (delete confirm), Skeleton |
-| Watch editor | Form, Input, Command + Popover (theatre search), Calendar + Popover (date picker), ToggleGroup (dates, seat rule, interval), Switch, Badge as chips, Separator |
-| Preview | Card, Badge (open / not open, availability) |
-| Activity | Card, Badge, Separator |
-| Settings | Card, Form, Input, Switch (browser alerts), Button, Sonner toasts |
-
-### Useful scripts
-
-| Command | Does |
-| --- | --- |
-| `pnpm dev` | API (tsx watch) + web (next dev) together |
-| `pnpm test` | Vitest unit and route tests |
-| `pnpm lint` / `pnpm format` | Biome check / fix |
-| `pnpm typecheck` | `tsc --noEmit` in every package |
-| `pnpm build` | Web static export to `apps/web/out`, then API compile to `apps/api/dist` |
-| `pnpm --filter api exec prisma studio` | Browse the database in the browser |
-| `pnpm --filter api exec prisma migrate dev --name <change>` | Create a migration after editing the schema |
-
-### Debugging
-
-Add a VS Code launch configuration that runs `apps/api/src/index.ts` through `tsx` with `--inspect` and the `.env` file, so breakpoints work in routes and the worker. For the web app, use the browser’s DevTools; TanStack Query Devtools can be added in development only.
-
-### Working against BookMyShow from home
-
-Keep `MAX_LOADS_PER_MIN=6` and the 2-minute interval while developing. For tests and offline work, set `BMS_BASE` to the fake BookMyShow server in `apps/api/test/fake-bms.ts` and `FETCH_MODE=fetch`.
-
 ## Development process
 
 Work happens in small branches, one feature each, merged into `main` through a pull request that CI must pass.
@@ -490,14 +353,6 @@ Work happens in small branches, one feature each, merged into `main` through a p
 | Comments | Explain why, not what; each module starts with a one-paragraph header |
 | Secrets | Only in `.env` files that git ignores; `.env.example` lists every key |
 
-### Definition of done (every change)
-
-- [ ] Acceptance criteria met and checked by hand
-- [ ] Tests added or updated for logic changes
-- [ ] `pnpm lint`, `pnpm typecheck`, `pnpm test` pass locally and in CI
-- [ ] UI checked at 390 px wide, in light and dark mode
-- [ ] No new env var without an entry in `.env.example` and this doc
-
 ## Testing and CI
 
 Most tests target the pure engine, where the bugs that matter live; a smaller set of route tests and one end-to-end test against a fake BookMyShow prove the pieces work together.
@@ -519,56 +374,15 @@ Tests use a fixture builder (`test/fixtures.ts`) that produces pages with the sa
 - A closed date’s redirected shows counted for the requested date.
 - The same show alerting twice on consecutive checks.
 
-### CI workflow (`.github/workflows/ci.yml`)
+### Continuous integration
 
-```yaml
-# Checks every pull request and every push to main, so main stays deployable.
-# Database, test and build steps are added along with the features that need them.
-name: ci
-on:
-  pull_request:
-  push:
-    branches: [main]
-# The checks only read the code.
-permissions:
-  contents: read
-jobs:
-  check:
-    runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:16
-        env: { POSTGRES_USER: ta, POSTGRES_PASSWORD: ta, POSTGRES_DB: ta_test }
-        ports: ["5432:5432"]
-        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
-    env:
-      DATABASE_URL: postgresql://ta:ta@localhost:5432/ta_test
-      JWT_SECRET: ci-secret-ci-secret-ci-secret-ci-secret
-    steps:
-      - uses: actions/checkout@v7
-      # pnpm comes first: setup-node needs it to find the cache. Version: package.json.
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm lint
-      - run: pnpm typecheck
-      - run: pnpm --filter api exec prisma migrate deploy
-      # Fails if schema.prisma changed without a migration. The shadow database is wiped, so it is separate.
-      - run: createdb ta_shadow
-        env: { PGHOST: localhost, PGUSER: ta, PGPASSWORD: ta }
-      - run: pnpm --filter api exec prisma migrate diff --from-migrations prisma/migrations --to-schema-datamodel prisma/schema.prisma --shadow-database-url postgresql://ta:ta@localhost:5432/ta_shadow --exit-code
-      - run: pnpm test
-      - run: pnpm build
-```
+Every pull request runs lint, typecheck, migrations, tests and a build ([ci.yml](../.github/workflows/ci.yml)). Changes to `deploy/` also run a real install, update and rollback on a fresh Ubuntu machine ([install.yml](../.github/workflows/install.yml)).
 
 The `migrate diff --exit-code` step fails the build if someone edits `schema.prisma` without creating a migration.
 
 ## Deployment
 
-Version 1 replaces the prototype on the existing Oracle server: GitHub Actions builds a release bundle for each version tag, and the server installs it into its own folder, so rolling back is switching one link.
+GitHub Actions builds a release bundle for each version tag, and the server installs it into its own folder, so rolling back is switching one link.
 
 ### Release flow
 
@@ -586,13 +400,6 @@ Version 1 replaces the prototype on the existing Oracle server: GitHub Actions b
   4. Restarts the systemd unit `ticket-alerts` (`node dist/index.js`, `Restart=always`, `MemoryMax=600M`).
   5. Checks `/api/health`; if it fails, points `current` back to the previous release and restarts it.
 - The Caddyfile proxies the domain to `127.0.0.1:3000` with automatic HTTPS.
-
-### Replacing the prototype
-
-1. Note the prototype’s watches (a screenshot of the Watches screen is enough).
-2. Stop the prototype: `sudo systemctl disable --now ticket-alerts`, then rename its unit file so the new unit can take the name. Keep the prototype’s folder for a week.
-3. Run `install.sh`, open the site, create your account (the first account can always sign up), and set `ALLOW_SIGNUP=false` afterwards if only invited friends should join.
-4. Set your ntfy topic in Settings (the same topic keeps your phone subscription working), send a test alert, and recreate your watches.
 
 ### Rollback
 
@@ -612,23 +419,7 @@ Version 1 replaces the prototype on the existing Oracle server: GitHub Actions b
 
 ## Security, privacy and etiquette
 
-The app holds little sensitive data (emails, password hashes, ntfy topics), but it is on the public internet, so every item below is a release requirement.
-
-### Security checklist
-
-- [ ] Passwords hashed with bcrypt, cost 12; minimum 8 characters
-- [ ] Login returns the same error and similar timing for unknown email and wrong password
-- [ ] Access JWT 15 min; refresh token 30 days, stored only as a SHA-256 hash, rotated on use; reuse revokes all sessions
-- [ ] Cookies `HttpOnly`, `SameSite=Lax`, `Secure` in production; no tokens in localStorage
-- [ ] Rate limits on sign-up, login, forgot and reset (20 per 15 min per IP); `trust proxy` set so Caddy’s client IP is used
-- [ ] Forgot-password answers the same whether or not the email exists; reset links single-use, 30 min
-- [ ] Every watch, alert and setting query filtered by the user id from the token; route tests prove user B can’t read user A’s data
-- [ ] All input validated by Zod; request bodies capped at 200 KB
-- [ ] Secrets only in `/etc/ticket-alerts.env` (mode 600) and local `.env`; `.env.example` has no real values
-- [ ] Sign-up closed (`ALLOW_SIGNUP=false`) after the owner and invited friends have accounts
-- [ ] Postgres listens on localhost only; only ports 22, 80, 443 open
-- [ ] Ubuntu security updates applied monthly (`sudo apt upgrade`)
-- [ ] `pnpm audit` reviewed before each release
+The app holds little sensitive data (emails, password hashes, ntfy topics), but a server running it is on the public internet.
 
 What is in place against each OWASP Top 10 risk, and what is still open, is in [SECURITY-REVIEW.md](SECURITY-REVIEW.md).
 

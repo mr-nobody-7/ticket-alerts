@@ -1,5 +1,4 @@
 # Checks every pull request and every push to main, so main stays deployable.
-# Database, test and build steps are added along with the features that need them.
 name: ci
 on:
   pull_request:

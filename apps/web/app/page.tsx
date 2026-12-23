@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { Bricolage_Grotesque } from "next/font/google";
 import Link from "next/link";
 import { Board } from "@/components/landing/board";
+import { HAS_SERVER } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-display" });
@@ -58,9 +59,11 @@ export default function LandingPage() {
             <a href={REPO} className="underline-offset-4 hover:underline">
               GitHub
             </a>
-            <Link href="/watches" className="rounded-lg border border-white/30 px-3.5 py-2">
-              Open app
-            </Link>
+            {HAS_SERVER && (
+              <Link href="/watches" className="rounded-lg border border-white/30 px-3.5 py-2">
+                Open app
+              </Link>
+            )}
           </nav>
         </header>
 
