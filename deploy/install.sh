@@ -59,6 +59,8 @@ first_run() {
     "https://dl.cloudsmith.io/public/caddy/stable/deb/debian any-version main"
   apt-get update
   apt-get install -y nodejs postgresql-16 caddy
+  # Some images install PostgreSQL without starting it.
+  systemctl enable --now postgresql
   local arch=x64
   [[ $(uname -m) == aarch64 ]] && arch=arm64
   curl -fsSL -o /usr/local/bin/pnpm \
@@ -100,7 +102,8 @@ ENV
   fi
 
   sed "s/__DOMAIN__/$DOMAIN/" "$here/Caddyfile" >/etc/caddy/Caddyfile
-  systemctl reload caddy
+  systemctl reload caddy ||
+    die "Caddy could not start: is something else using port 80 or 443? See: journalctl -u caddy -n 50"
   cp "$here/ticket-alerts.service" /etc/systemd/system/
   systemctl daemon-reload
   systemctl enable ticket-alerts

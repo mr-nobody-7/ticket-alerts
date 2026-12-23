@@ -1,7 +1,12 @@
 # Ticket Alerts
 
+[![ci](https://github.com/mr-nobody-7/ticket-alerts/actions/workflows/ci.yml/badge.svg)](https://github.com/mr-nobody-7/ticket-alerts/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
 Get a phone alert the moment the shows you want open for booking on BookMyShow: a particular
 movie, theatre, date, format, language and time, not just "tickets are live in your city".
+
+![The landing page: choose a rule and see which showtimes would alert](docs/images/landing.jpg)
 
 - Paste a movie or theatre link; pick dates, including ones that are not open yet.
 - Describe what counts, for example "Dolby Cinema after 6 PM", and preview it before saving.
@@ -117,6 +122,10 @@ Later releases use `sudo bash install.sh v2.0.1`; `sudo bash install.sh --rollba
 Test pages are synthetic: the same data shape as the real site with invented content. Parsing,
 matching and planning are pure functions with table tests; the scheduler takes an injected clock;
 an end-to-end test drives the whole alert path against a fake site.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Report security problems as described in [SECURITY.md](SECURITY.md).
 
 ## License
 

@@ -163,7 +163,7 @@ ticket-alerts/
 │     │  ├─ auth/          tokens, routes, mail
 │     │  ├─ routes/        watches, editor (resolve, preview), account
 │     │  ├─ core/          adapters/, matcher, planner, fetcher, types (pure, unit-tested)
-│     │  ├─ worker/        engine (scheduler), notify
+│     │  ├─ worker/        scheduler, process, deliver, notify, clean-up
 │     │  ├─ app.ts         Express app factory (used by tests)
 │     │  └─ index.ts       starts the server and the worker
 │     └─ test/             unit + route tests, fixtures, fake BookMyShow server
@@ -209,7 +209,7 @@ A watch is a nested document: movie, theatres, dates and a list of options, each
 
 - **Show key** = `site | venueCode | eventCode | YYYYMMDD | HH:MM`, for example `bookmyshow|ALUC|ET00526401|20261226|19:30`. `eventCode` already encodes the movie, language and format.
 - **Page key** = `bms | venue | code | date` or `bms | movie | city | code | date`, for example `bms|venue|ALUC|2026-12-26`. Two watches needing the same page share one load.
-- **Scope** = `venue:<code>` or `movie:<eventCode>`. A date counts as open for a watch if any of its scopes reports it open.
+- **Scope** = `venue:<code>` or `movie:<city>:<eventCode>`. A date counts as open for a watch if any of its scopes reports it open.
 
 ## API specification
 
@@ -338,7 +338,7 @@ The planner picks the fewest page loads that cover a watch:
 
 Targets from all watches are merged by page key; a shared target uses the fastest interval among its watches. Past dates are dropped, so a watch with only past dates polls nothing.
 
-### Scheduler and processing (`worker/engine`)
+### Scheduler and processing (`worker/scheduler`, `worker/process`)
 
 Every 2 seconds the scheduler recomputes targets and starts the due ones:
 
@@ -388,7 +388,7 @@ Commit `.vscode/extensions.json` with these as recommendations, and `.vscode/set
 
 ### First-time setup
 
-1. Create the repo on GitHub (`ticket-alerts`, private until you’re ready to show it), clone it, open the folder in VS Code.
+1. Create the repo on GitHub (`ticket-alerts`), clone it, open the folder in VS Code.
 2. Create the workspace: root `package.json`, `pnpm-workspace.yaml` (`apps/*`, `packages/*`), `biome.json`, `.gitignore`, `.nvmrc` with `24`.
 3. Start Postgres:
 
@@ -486,7 +486,7 @@ Work happens in small branches, one feature each, merged into `main` through a p
 | Config | Read env once in `config.ts`, validated with Zod at startup; the app refuses to start on bad config |
 | Naming | Files kebab-case; React components PascalCase; DB models PascalCase singular |
 | UI | shadcn components first; Tailwind utility classes; no inline styles; mobile-first, then `sm:` |
-| Data fetching | TanStack Query hooks in `lib/queries.ts` (`useWatches`, `useWatch`, `useSaveWatch`…); query keys as constants |
+| Data fetching | TanStack Query `useQuery` and `useMutation` in the component that needs the data; all requests go through `lib/api.ts` |
 | Comments | Explain why, not what; each module starts with a one-paragraph header |
 | Secrets | Only in `.env` files that git ignores; `.env.example` lists every key |
 
@@ -577,7 +577,7 @@ V2 replaces v1 on the existing Oracle server: GitHub Actions builds a release bu
 
 - **First run only:** installs Node 24 (NodeSource), pnpm, PostgreSQL 16 and Caddy; creates database `ticket_alerts` with its own user and a random password; writes `/etc/ticket-alerts.env` (mode 600) with `DATABASE_URL`, a random `JWT_SECRET`, fresh VAPID keys, `APP_URL`, `NODE_ENV=production`, `HOST=127.0.0.1`, `PORT=3000`, `WEB_DIR`; adds a nightly backup cron.
 - **Every run:**
-  1. Downloads the release into `/opt/ticket-alerts/releases/<tag>` and runs `pnpm install --prod --frozen-lockfile --filter 'api...'`, so the web build tools never reach the server.
+  1. Downloads the release, checks it against the published `SHA256SUMS`, unpacks it into `/opt/ticket-alerts/releases/<tag>` and runs `pnpm install --prod --frozen-lockfile --filter 'api...'`, so the web build tools never reach the server.
   2. Runs `prisma migrate deploy` (only new migrations apply; existing data stays).
   3. Points `/opt/ticket-alerts/current` at the new release.
   4. Restarts the systemd unit `ticket-alerts` (`node dist/index.js`, `Restart=always`, `MemoryMax=600M`).

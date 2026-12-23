@@ -1,0 +1,23 @@
+name: Bug
+description: Something does not work
+labels: [bug]
+body:
+  - type: textarea
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Steps to repeat it
+      description: If it can be shown with `pnpm demo`, say how.
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Version or commit
+  - type: textarea
+    attributes:
+      label: Server log
+      description: Remove email addresses, tokens and ntfy topics first. Do not attach copies of real pages.
+      render: shell
