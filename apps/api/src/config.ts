@@ -7,6 +7,11 @@ const Env = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   PORT: z.coerce.number().int().positive().default(3100),
   APP_URL: z.url().default("http://localhost:3001"),
+  // The first account can always sign up; after that only when this is "true".
+  ALLOW_SIGNUP: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((v) => v === "true"),
 });
 
 export type Config = z.infer<typeof Env>;
