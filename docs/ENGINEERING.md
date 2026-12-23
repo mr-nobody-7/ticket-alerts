@@ -554,6 +554,7 @@ jobs:
       - run: createdb ta_shadow
         env: { PGHOST: localhost, PGUSER: ta, PGPASSWORD: ta }
       - run: pnpm --filter api exec prisma migrate diff --from-migrations prisma/migrations --to-schema-datamodel prisma/schema.prisma --shadow-database-url postgresql://ta:ta@localhost:5432/ta_shadow --exit-code
+      - run: pnpm test
 ```
 
 The `migrate diff --exit-code` step fails the build if someone edits `schema.prisma` without creating a migration.
