@@ -29,6 +29,17 @@ export const securityHeaders =
     next();
   };
 
+/**
+ * Refuses changes asked for by another website (CSRF). Browsers say where a request came from;
+ * SameSite cookies already block this, and this also covers sibling subdomains.
+ */
+export const sameOriginOnly: RequestHandler = (req, res, next) => {
+  const site = req.get("sec-fetch-site");
+  if (["GET", "HEAD", "OPTIONS"].includes(req.method) || !site) return next();
+  if (site === "same-origin" || site === "none") return next();
+  res.status(403).json({ error: "Requests from other websites are not allowed" });
+};
+
 /** A limit per signed-in user. Put it after `requireUser`. */
 export const perUser = (limit: number, minutes: number) =>
   rateLimit({

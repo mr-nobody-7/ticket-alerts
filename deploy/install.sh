@@ -119,10 +119,12 @@ release=$ROOT/releases/$tag
 if [[ ! -d $release ]]; then
   work=$(mktemp -d)
   trap 'rm -rf "$work"' EXIT
-  curl -fsSL -o "$work/release.tar.gz" \
-    "https://github.com/$REPO/releases/download/$tag/ticket-alerts-$tag.tar.gz"
+  base=${RELEASE_URL:-https://github.com/$REPO/releases/download/$tag}
+  curl -fsSL -o "$work/ticket-alerts-$tag.tar.gz" "$base/ticket-alerts-$tag.tar.gz"
+  curl -fsSL -o "$work/SHA256SUMS" "$base/SHA256SUMS"
+  (cd "$work" && sha256sum --check --strict SHA256SUMS) || die "the download does not match its checksum"
   install -d -m 755 "$work/app"
-  tar -xzf "$work/release.tar.gz" -C "$work/app"
+  tar -xzf "$work/ticket-alerts-$tag.tar.gz" -C "$work/app"
   (cd "$work/app" && pnpm install --prod --frozen-lockfile --filter 'api...')
   mv "$work/app" "$release"
   chmod 755 "$release"

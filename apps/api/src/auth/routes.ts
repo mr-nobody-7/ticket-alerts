@@ -59,7 +59,11 @@ export function authRoutes({ db, config, sendResetMail = resetMailer(config) }: 
     const { email, password } = LoginBody.parse(req.body);
     const user = await db.user.findUnique({ where: { email } });
     const ok = await bcrypt.compare(password, user?.passwordHash ?? DUMMY_HASH);
-    if (!user || !ok) throw new HttpError(401, "Wrong email or password");
+    if (!user || !ok) {
+      // For spotting password guessing. The address only: never the email or password typed.
+      console.warn(`Failed login from ${req.ip}`);
+      throw new HttpError(401, "Wrong email or password");
+    }
     await startSession(res, db, config, user.id);
     res.json({ user: publicUser(user) });
   });
@@ -78,6 +82,7 @@ export function authRoutes({ db, config, sendResetMail = resetMailer(config) }: 
     });
     if (claimed.count === 0) {
       // A used token came back: someone else may hold a copy, so end every session.
+      console.warn(`Refresh token reused from ${req.ip}: all sessions ended`);
       await db.refreshToken.deleteMany({ where: { userId: token.userId } });
       endSession(res, config);
       throw new HttpError(401, "Please log in again");

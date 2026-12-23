@@ -58,6 +58,29 @@ describe("response headers", () => {
   });
 });
 
+describe("requests from other websites", () => {
+  const logout = (from: string) =>
+    request(newApp()).post("/api/auth/logout").set("Sec-Fetch-Site", from);
+
+  it("cannot change anything", async () => {
+    await logout("cross-site").expect(403);
+    await logout("same-site").expect(403);
+  });
+
+  it("leaves this site's own requests and plain reads alone", async () => {
+    await logout("same-origin").expect(200);
+    await request(newApp()).get("/api/auth/config").set("Sec-Fetch-Site", "cross-site").expect(200);
+  });
+});
+
+describe("a deleted account's leftover cookie", () => {
+  it("is asked to log in instead of causing a server error", async () => {
+    const agent = await signedIn(newApp(), "gone@example.com");
+    await db.user.deleteMany();
+    await agent.post("/api/watches").send(spec).expect(401);
+  });
+});
+
 describe("limits", () => {
   it("caps how many watches one account keeps", async () => {
     const agent = await signedIn(newApp(), "many@example.com");

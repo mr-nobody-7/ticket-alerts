@@ -627,6 +627,8 @@ The app holds little sensitive data (emails, password hashes, ntfy topics), but 
 - [ ] Ubuntu security updates applied monthly (`sudo apt upgrade`)
 - [ ] `pnpm audit` reviewed before each release
 
+What is in place against each OWASP Top 10 risk, and what is still open, is in [SECURITY-REVIEW.md](SECURITY-REVIEW.md).
+
 ### Privacy
 
 - Stored per user: email, optional name, password hash, ntfy topic, push endpoints, watches and alert history. Nothing else.

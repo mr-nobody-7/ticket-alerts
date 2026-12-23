@@ -1,8 +1,10 @@
 // Sends a stored alert to the user's phone (ntfy) and browsers (Web Push), and records which
 // channels accepted it.
+import { Agent } from "node:https";
 import type { Alert, PrismaClient, PushSubscription } from "@prisma/client";
 import webpush from "web-push";
 import type { Config } from "../config.js";
+import { publicLookup } from "../public-url.js";
 
 export type SendPush = (subscription: PushSubscription, payload: string) => Promise<void>;
 
@@ -15,9 +17,12 @@ export function createPushSender(config: Config): SendPush | null {
     publicKey: VAPID_PUBLIC_KEY,
     privateKey: VAPID_PRIVATE_KEY,
   };
+  // The address comes from the browser, so it is checked again at the moment of connecting.
+  const agent = new Agent({ lookup: publicLookup });
   return async ({ endpoint, p256dh, auth }, payload) => {
     await webpush.sendNotification({ endpoint, keys: { p256dh, auth } }, payload, {
       vapidDetails,
+      agent,
       TTL: 3600,
       urgency: "high",
       timeout: 10_000,
