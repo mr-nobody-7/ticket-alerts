@@ -40,7 +40,8 @@ async function setup() {
   const watches = await Promise.all(
     ["one", "two"].map((name) => db.watch.create({ data: { userId: user.id, name, spec } })),
   );
-  let clock = Date.now();
+  // Noon in India, so moving the clock forward never reaches the next day.
+  let clock = Date.parse(`${today}T12:00:00+05:30`);
   const scheduler = createScheduler({
     db,
     pages: createPageLoader({ ...config, FETCH_MODE: "fetch" }),
