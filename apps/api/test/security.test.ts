@@ -106,6 +106,12 @@ describe("limits", () => {
 
 describe("fetching a user's page", () => {
   const server = createServer((req, res) => {
+    const half = gzipSync("<p>booking open</p>").subarray(0, 12);
+    if (req.url === "/stalls" || req.url === "/drops") {
+      res.writeHead(200, { "content-encoding": "gzip" }).write(half);
+      if (req.url === "/drops") setTimeout(() => res.destroy(), 50);
+      return;
+    }
     if (req.url === "/moved") return void res.writeHead(302, { location: "/page" }).end();
     res.writeHead(200, { "content-encoding": "gzip" }).end(gzipSync("<p>booking open</p>"));
   });
@@ -114,12 +120,24 @@ describe("fetching a user's page", () => {
       done(`http://127.0.0.1:${(server.address() as AddressInfo).port}`),
     ),
   );
-  afterAll(() => void server.close());
+  afterAll(() => {
+    server.closeAllConnections();
+    server.close();
+  });
 
   it("follows redirects and unpacks compressed pages", async () => {
     const text = await fetchPublicPage(`${await ready}/moved`, { allowPrivate: true });
     expect(text).toBe("<p>booking open</p>");
   });
+
+  it.each(["/stalls", "/drops"])(
+    "gives up on a compressed page that %s halfway",
+    async (path) => {
+      const options = { allowPrivate: true, timeoutMs: 500 };
+      await expect(fetchPublicPage(`${await ready}${path}`, options)).rejects.toThrow();
+    },
+    4000,
+  );
 
   it("refuses private addresses", async () => {
     await expect(fetchPublicPage(`${await ready}/page`)).rejects.toThrow("private network");

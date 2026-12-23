@@ -529,6 +529,9 @@ on:
   pull_request:
   push:
     branches: [main]
+# The checks only read the code.
+permissions:
+  contents: read
 jobs:
   check:
     runs-on: ubuntu-latest

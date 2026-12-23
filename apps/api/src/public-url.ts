@@ -5,7 +5,7 @@ import { lookup } from "node:dns/promises";
 import { request as httpRequest, type IncomingMessage } from "node:http";
 import { request as httpsRequest } from "node:https";
 import { BlockList, isIP, type LookupFunction } from "node:net";
-import type { Readable } from "node:stream";
+import { pipeline, type Readable, type Transform } from "node:stream";
 import { createBrotliDecompress, createGunzip, createInflate } from "node:zlib";
 import { FetchError } from "./fetcher.js";
 
@@ -74,9 +74,12 @@ const get = (url: URL, signal: AbortSignal, lookup?: LookupFunction) =>
 
 function decoded(res: IncomingMessage): Readable {
   const encoding = res.headers["content-encoding"];
-  if (encoding === "gzip") return res.pipe(createGunzip());
-  if (encoding === "deflate") return res.pipe(createInflate());
-  if (encoding === "br") return res.pipe(createBrotliDecompress());
+  // `pipeline`, unlike `pipe`, passes a timeout or dropped connection on to the reader. Without
+  // that a stalled page would never finish, and the worker would keep waiting for it.
+  const through = (decoder: Transform) => pipeline(res, decoder, () => {});
+  if (encoding === "gzip") return through(createGunzip());
+  if (encoding === "deflate") return through(createInflate());
+  if (encoding === "br") return through(createBrotliDecompress());
   return res;
 }
 
