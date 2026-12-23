@@ -1,6 +1,8 @@
 // The only code that talks to the API. When the 15-minute access cookie has expired it refreshes
 // the session once and retries, and sends the user to the login page if that fails.
 
+import { HAS_SERVER } from "./site";
+
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -31,6 +33,9 @@ function refreshSession() {
 const PUBLIC_PAGES = ["/login", "/forgot", "/reset"];
 
 export async function api<T>(path: string, method = "GET", body?: unknown): Promise<T> {
+  // Only the public demo ever requests this file.
+  if (!HAS_SERVER) return (await import("./demo/server")).demoApi<T>(path, method, body);
+
   const send = () =>
     fetch(`/api${path}`, {
       method,

@@ -4,11 +4,10 @@ import type { Metadata } from "next";
 import { Bricolage_Grotesque } from "next/font/google";
 import Link from "next/link";
 import { Board } from "@/components/landing/board";
-import { HAS_SERVER } from "@/lib/site";
+import { HAS_SERVER, REPO } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-display" });
-const REPO = "https://github.com/mr-nobody-7/ticket-alerts";
 
 export const metadata: Metadata = {
   title: "Ticket Alerts: a phone alert when your shows open for booking",
@@ -59,11 +58,9 @@ export default function LandingPage() {
             <a href={REPO} className="underline-offset-4 hover:underline">
               GitHub
             </a>
-            {HAS_SERVER && (
-              <Link href="/watches" className="rounded-lg border border-white/30 px-3.5 py-2">
-                Open app
-              </Link>
-            )}
+            <Link href="/watches" className="rounded-lg border border-white/30 px-3.5 py-2">
+              {HAS_SERVER ? "Open app" : "Open demo"}
+            </Link>
           </nav>
         </header>
 
@@ -76,7 +73,18 @@ export default function LandingPage() {
             date, screen and hour you actually want.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <a href="#run" className={cn(BUTTON, "bg-[#ff6a4d] text-[#1c1440]")}>
+            {!HAS_SERVER && (
+              <Link href="/watches" className={cn(BUTTON, "bg-[#ff6a4d] text-[#1c1440]")}>
+                Try the demo
+              </Link>
+            )}
+            <a
+              href="#run"
+              className={cn(
+                BUTTON,
+                HAS_SERVER ? "bg-[#ff6a4d] text-[#1c1440]" : "border border-white/30",
+              )}
+            >
               Run it yourself
             </a>
             <a href={REPO} className={cn(BUTTON, "border border-white/30")}>

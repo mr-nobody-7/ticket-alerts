@@ -1,6 +1,5 @@
-import { WatchSpec } from "@ta/shared";
+import { istDate, WatchSpec } from "@ta/shared";
 import { describe, expect, it } from "vitest";
-import { istDate } from "../src/core/dates.js";
 import { planTargets } from "../src/core/planner.js";
 
 const ctx = { base: "https://site.test", today: "2026-12-25" };

@@ -1,4 +1,4 @@
-import type { Show } from "./types.js";
+import type { Show } from "./show.js";
 
 /** Identifies one show across loads. The event code already stands for movie, language and format. */
 export const showKey = (s: Show) =>

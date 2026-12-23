@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Online demo: the real screens on made-up showtimes, in the browser, with no account.
+- Fixed: on a phone, a long theatre name pushed a watch's switch and menu off the screen.
+
 ## 1.0.1 (23 December 2026)
 
 - Open sign-up now closes by itself at `MAX_USERS` accounts (10 unless you change it).

@@ -20,8 +20,10 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { api } from "@/lib/api";
+import { SAMPLE_LINKS } from "@/lib/demo/showtimes";
 import { applyLink, type Draft, emptyDraft, emptyOption, merge } from "@/lib/draft";
 import { formatDay } from "@/lib/format";
+import { HAS_SERVER } from "@/lib/site";
 import { Chips } from "./chips";
 import { OptionCard } from "./option-card";
 import { PreviewResults } from "./preview-results";
@@ -44,7 +46,7 @@ export function Editor({ watch }: { watch?: Watch }) {
   const generic = draft.site === "generic" ? draft.generic : null;
 
   const resolve = useMutation({
-    mutationFn: () => api<ResolveResult>("/resolve", "POST", { url }),
+    mutationFn: (link: string) => api<ResolveResult>("/resolve", "POST", { url: link }),
     onSuccess: (link) => {
       setDraft((d) => applyLink(d, link));
       setUrl("");
@@ -99,7 +101,11 @@ export function Editor({ watch }: { watch?: Watch }) {
       <Field
         id="link"
         label="Paste a link"
-        hint="A BookMyShow movie or theatre page, or any web page to watch for words"
+        hint={
+          HAS_SERVER
+            ? "A BookMyShow movie or theatre page, or any web page to watch for words"
+            : "The demo loads no real pages: tap a sample link"
+        }
         error={resolve.error?.message}
       >
         <div className="flex gap-2">
@@ -107,23 +113,39 @@ export function Editor({ watch }: { watch?: Watch }) {
             id="link"
             type="url"
             value={url}
-            placeholder="https://in.bookmyshow.com/…"
+            placeholder={HAS_SERVER ? "https://in.bookmyshow.com/…" : "https://demo.example/…"}
             onChange={(event) => setUrl(event.target.value)}
             onKeyDown={(event) => {
               if (event.key !== "Enter") return;
               event.preventDefault();
-              if (url) resolve.mutate();
+              if (url) resolve.mutate(url);
             }}
           />
           <Button
             type="button"
             disabled={!url || resolve.isPending}
-            onClick={() => resolve.mutate()}
+            onClick={() => resolve.mutate(url)}
           >
             {resolve.isPending ? "Reading…" : "Use"}
           </Button>
         </div>
       </Field>
+      {!HAS_SERVER && (
+        <div className="flex flex-wrap gap-1.5">
+          {SAMPLE_LINKS.map((sample) => (
+            <Button
+              key={sample.url}
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={resolve.isPending}
+              onClick={() => resolve.mutate(sample.url)}
+            >
+              {sample.label}
+            </Button>
+          ))}
+        </div>
+      )}
 
       <TextField
         id="name"

@@ -1,6 +1,6 @@
+import { istDate } from "@ta/shared";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createApp } from "../src/app.js";
-import { istDate } from "../src/core/dates.js";
 import { moviePageUrl, venuePageUrl } from "../src/core/links.js";
 import { emptyDb } from "./db.js";
 import { startFakeSite } from "./fake-bms.js";

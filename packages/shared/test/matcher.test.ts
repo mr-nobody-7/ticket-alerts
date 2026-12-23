@@ -1,7 +1,5 @@
-import { WatchSpec } from "@ta/shared";
 import { describe, expect, it } from "vitest";
-import { hasSeats, matchShow } from "../src/core/matcher.js";
-import type { Show } from "../src/core/types.js";
+import { hasSeats, matchShow, type Show, WatchSpec } from "../src/index.js";
 
 const show: Show = {
   site: "bookmyshow",

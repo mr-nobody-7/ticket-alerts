@@ -1,6 +1,7 @@
 // Removes rows nothing will read again, so a small server's database does not grow for ever.
+
 import type { PrismaClient } from "@prisma/client";
-import { istDate } from "../core/dates.js";
+import { istDate } from "@ta/shared";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 

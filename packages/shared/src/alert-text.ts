@@ -1,5 +1,5 @@
 // The words on an alert.
-import type { Show } from "./types.js";
+import type { Show } from "./show.js";
 
 const MAX_LINES = 10;
 const MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
