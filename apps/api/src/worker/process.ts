@@ -53,7 +53,9 @@ async function trackDates(tx: Tx, watch: Watch, spec: WatchSpec, target: Target,
     const open = dates[day] ?? servedDate === day;
     const before = await tx.dateState.findMany({ where: { watchId: watch.id, day } });
     // The first sighting is recorded silently: only closed -> open is news.
-    if (open && before.length > 0 && !before.some((s) => s.open)) opened.push(day);
+    // This page must itself have been seen closed; another theatre's history says nothing about it.
+    const sawClosed = before.some((s) => s.scope === target.scope);
+    if (open && sawClosed && !before.some((s) => s.open)) opened.push(day);
     await tx.dateState.upsert({
       where: { watchId_scope_day: { watchId: watch.id, scope: target.scope, day } },
       create: { watchId: watch.id, scope: target.scope, day, open },
