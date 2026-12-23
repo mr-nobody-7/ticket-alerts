@@ -12,6 +12,9 @@ const Env = z.object({
     .enum(["true", "false"])
     .default("false")
     .transform((v) => v === "true"),
+  // Optional. Without both, password-reset links go to the server log.
+  BREVO_API_KEY: z.string().optional(),
+  MAIL_FROM: z.email().optional(),
 });
 
 export type Config = z.infer<typeof Env>;

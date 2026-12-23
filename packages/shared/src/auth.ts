@@ -18,5 +18,15 @@ export const LoginBody = z.object({
   password: z.string().min(1, "Enter your password"),
 });
 
+export const ChangePasswordBody = z.object({
+  current: z.string().min(1, "Enter your current password"),
+  next: Password,
+});
+export const ForgotBody = z.object({ email: Email });
+export const ResetBody = z.object({
+  token: z.string().min(1, "The reset link is incomplete"),
+  password: Password,
+});
+
 export type Credentials = z.infer<typeof Credentials>;
 export type User = { id: string; email: string; name: string | null };
