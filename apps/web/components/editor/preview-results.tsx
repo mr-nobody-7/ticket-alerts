@@ -5,15 +5,19 @@ import { Card, CardContent } from "@/components/ui/card";
 import { formatDay } from "@/lib/format";
 
 export function PreviewResults({ result }: { result: PreviewResult }) {
+  // Nothing loaded means there is nothing to count; the lines below say why.
+  const failed = result.pages.length > 0 && result.pages.every((p) => p.state === "error");
   return (
     <Card role="status">
       <CardContent className="grid gap-3 text-sm">
         <p className="font-medium">
-          {result.generic
-            ? result.generic.matched
-              ? "The page matches now"
-              : "The page does not match yet"
-            : `${result.matched} of ${result.shows.length} shows match right now`}
+          {failed
+            ? "Could not preview just now"
+            : result.generic
+              ? result.generic.matched
+                ? "The page matches now"
+                : "The page does not match yet"
+              : `${result.matched} of ${result.shows.length} shows match right now`}
         </p>
         {result.generic?.excerpt && <p className="break-words">{result.generic.excerpt}</p>}
         <ul className="grid gap-1 text-xs text-muted-foreground">

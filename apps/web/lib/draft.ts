@@ -36,7 +36,8 @@ export const addTheatre = (theatres: Theatre[], theatre: Theatre) =>
 export function applyLink(draft: Draft, link: ResolveResult): Draft {
   if (link.kind === "generic") {
     const words = { anyOf: [], allOf: [], noneOf: [] };
-    return { ...draft, site: "generic", generic: { ...words, ...draft.generic, url: link.url } };
+    const generic = { ...words, ...draft.generic, url: link.url };
+    return { ...draft, site: "generic", generic, name: draft.name || new URL(link.url).hostname };
   }
   const next: Draft = { ...draft, site: "bookmyshow", city: link.city, generic: null };
   if (link.kind === "movie") {
