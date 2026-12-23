@@ -10,6 +10,7 @@ import { createPageLoader, type PageLoader } from "./pages.js";
 import { accountRoutes } from "./routes/account.js";
 import { editorRoutes } from "./routes/editor.js";
 import { watchRoutes } from "./routes/watches.js";
+import { serveWeb } from "./web.js";
 import type { SendPush } from "./worker/deliver.js";
 
 export type Deps = {
@@ -49,6 +50,7 @@ export function createApp(deps: Deps) {
   app.use("/api", (_req, res) => {
     res.status(404).json({ error: "Not found" });
   });
+  if (deps.config.WEB_DIR) app.use(serveWeb(deps.config.WEB_DIR));
   app.use(errorHandler);
   return app;
 }

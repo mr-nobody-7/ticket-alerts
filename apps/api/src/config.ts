@@ -29,6 +29,8 @@ const Env = z.object({
   VAPID_PUBLIC_KEY: z.string().optional(),
   VAPID_PRIVATE_KEY: z.string().optional(),
   VAPID_SUBJECT: z.string().default("mailto:admin@example.com"),
+  // The built web app (apps/web/out). Empty means the API serves no pages.
+  WEB_DIR: z.string().optional(),
   // Optional. Without both, password-reset links go to the server log.
   BREVO_API_KEY: z.string().optional(),
   MAIL_FROM: z.email().optional(),
