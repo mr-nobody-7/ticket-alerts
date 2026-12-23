@@ -22,6 +22,9 @@ export const ChangePasswordBody = z.object({
   current: z.string().min(1, "Enter your current password"),
   next: Password,
 });
+export const DeleteAccountBody = z.object({
+  password: z.string().min(1, "Enter your password"),
+});
 export const ForgotBody = z.object({ email: Email });
 export const ResetBody = z.object({
   token: z.string().min(1, "The reset link is incomplete"),

@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { AppShell } from "@/components/app-shell";
+import { DeleteAccount } from "@/components/delete-account";
 import { TextField } from "@/components/field";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -220,6 +221,7 @@ function SettingsView() {
           Log out
         </Button>
       </div>
+      <DeleteAccount />
     </>
   );
 }

@@ -40,7 +40,8 @@ export async function api<T>(path: string, method = "GET", body?: unknown): Prom
 
   let res = await send();
   const canRefresh =
-    !path.startsWith("/auth/") || ["/auth/me", "/auth/change-password"].includes(path);
+    !path.startsWith("/auth/") ||
+    ["/auth/me", "/auth/change-password", "/auth/delete-account"].includes(path);
   if (res.status === 401 && canRefresh) {
     if (await refreshSession()) res = await send();
     else if (!PUBLIC_PAGES.includes(window.location.pathname)) window.location.assign("/login");

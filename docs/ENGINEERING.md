@@ -225,6 +225,7 @@ All endpoints live under `/api`, take and return JSON, and authenticate with htt
 | POST | `/refresh` | — (refresh cookie) | 200 + new cookies | Rotates the refresh token; reuse of an old one revokes all sessions |
 | POST | `/logout` | — | 200 | Revokes this session’s refresh token, clears cookies |
 | GET | `/me` | — | `{ user }` | 401 when not logged in |
+| POST | `/delete-account` | `{ password }` | 200 | Removes the account and everything it owns |
 | POST | `/change-password` | `{ current, next }` | 200 | Signs out other devices, keeps this one |
 | POST | `/forgot` | `{ email }` | 200 always | Emails a 30-minute link; same answer whether or not the email exists |
 | POST | `/reset` | `{ token, password }` | 200 + cookies | Single use; revokes all other sessions |
@@ -630,7 +631,7 @@ The app holds little sensitive data (emails, password hashes, ntfy topics), but 
 
 - Stored per user: email, optional name, password hash, ntfy topic, push endpoints, watches and alert history. Nothing else.
 - An ntfy topic on the public ntfy.sh server is readable by anyone who knows its name; the app generates long random topics and says so in Settings.
-- Deleting the account (not built yet) deletes everything by cascade.
+- Deleting the account (Settings, with the password) removes everything by cascade.
 
 ### Scraping etiquette
 
