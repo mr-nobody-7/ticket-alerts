@@ -1,6 +1,6 @@
 {
   "name": "ticket-alerts",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "license": "MIT",
   "private": true,
   "packageManager": "pnpm@10.32.1",
