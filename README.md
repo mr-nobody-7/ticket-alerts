@@ -107,15 +107,15 @@ otherwise the reset link is printed to the server log.
 
 ## Deploy
 
-Pushing a tag such as `v2.0.0` builds a release. On an Ubuntu 24.04 server, download `install.sh`,
+Pushing a tag such as `v1.0.0` builds a release. On an Ubuntu 24.04 server, download `install.sh`,
 `Caddyfile` and `ticket-alerts.service` from it into one folder, point your domain at the server
 and run:
 
 ```bash
-sudo DOMAIN=alerts.example.com bash install.sh v2.0.0
+sudo DOMAIN=alerts.example.com bash install.sh v1.0.0
 ```
 
-Later releases use `sudo bash install.sh v2.0.1`; `sudo bash install.sh --rollback` goes back.
+Later releases use `sudo bash install.sh v1.0.1`; `sudo bash install.sh --rollback` goes back.
 
 ## Testing approach
 
