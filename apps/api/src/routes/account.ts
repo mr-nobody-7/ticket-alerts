@@ -15,6 +15,7 @@ import { istDate } from "../core/dates.js";
 import { planTargets } from "../core/planner.js";
 import { HttpError } from "../errors.js";
 import { isPrivateHost } from "../public-url.js";
+import { perUser } from "../security.js";
 import { createDeliver, createPushSender } from "../worker/deliver.js";
 
 export function accountRoutes(deps: Deps) {
@@ -53,7 +54,7 @@ export function accountRoutes(deps: Deps) {
     res.json({ ok: true });
   });
 
-  router.post("/test-alert", async (_req, res) => {
+  router.post("/test-alert", perUser(5, 10), async (_req, res) => {
     const userId: string = res.locals.userId;
     const user = await db.user.findUniqueOrThrow({
       where: { id: userId },

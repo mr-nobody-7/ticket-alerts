@@ -10,6 +10,7 @@ import { createPageLoader, type PageLoader } from "./pages.js";
 import { accountRoutes } from "./routes/account.js";
 import { editorRoutes } from "./routes/editor.js";
 import { watchRoutes } from "./routes/watches.js";
+import { securityHeaders } from "./security.js";
 import { serveWeb } from "./web.js";
 import type { SendPush } from "./worker/deliver.js";
 
@@ -34,6 +35,7 @@ export function createApp(deps: Deps) {
   app.disable("x-powered-by");
   // One proxy (Caddy) sits in front, so the client address comes from its header.
   app.set("trust proxy", 1);
+  app.use(securityHeaders(deps.config.NODE_ENV === "production"));
   app.use(express.json({ limit: "200kb" }));
   app.use(cookieParser());
 

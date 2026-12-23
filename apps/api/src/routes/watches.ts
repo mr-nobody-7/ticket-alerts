@@ -10,7 +10,11 @@ import { requireUser } from "../auth/session.js";
 import { istDate } from "../core/dates.js";
 import { planTargets } from "../core/planner.js";
 import { HttpError } from "../errors.js";
+import { perUser } from "../security.js";
 import { watchStatus } from "./status.js";
+
+// Enough for a household; stops one account from taking the whole load budget.
+export const MAX_WATCHES = 30;
 
 const EnabledBody = z.object({ enabled: z.boolean() });
 
@@ -61,6 +65,9 @@ export function watchRoutes({ db, config, checkNow = () => {} }: Deps) {
 
   router.post("/", async (req, res) => {
     const spec = WatchSpec.parse(req.body);
+    const count = await db.watch.count({ where: { userId: res.locals.userId } });
+    if (count >= MAX_WATCHES)
+      throw new HttpError(400, `You can keep up to ${MAX_WATCHES} watches. Delete one first.`);
     const watch = await db.watch.create({
       data: { userId: res.locals.userId, name: spec.name, spec },
     });
@@ -92,8 +99,8 @@ export function watchRoutes({ db, config, checkNow = () => {} }: Deps) {
     res.json(await present(watch));
   });
 
-  router.post("/:id/check", async (req, res) => {
-    const { id } = await own(req.params.id, res.locals.userId);
+  router.post("/:id/check", perUser(20, 5), async (req, res) => {
+    const { id } = await own(String(req.params.id), res.locals.userId);
     checkNow(id);
     res.json({ ok: true });
   });

@@ -22,6 +22,7 @@ import { planTargets } from "../core/planner.js";
 import { showKey } from "../core/show-key.js";
 import { HttpError } from "../errors.js";
 import { BusyError, type Loaded, type PageLoader, type PageRef } from "../pages.js";
+import { perUser } from "../security.js";
 
 const PREVIEW_PAGES = 8;
 const CACHE_MS = 3 * 60_000;
@@ -43,10 +44,12 @@ const openDates = (dates: Record<string, boolean>): OpenDate[] =>
 
 export function editorRoutes({ config, pages }: Deps & { pages: PageLoader }) {
   const router = Router();
+  // Both can load pages, and every load comes out of the budget all watches share.
   const auth = requireUser(config);
+  const limit = perUser(30, 5);
   const load = (page: PageRef) => pages.load(page, { maxAgeMs: CACHE_MS, wait: false });
 
-  router.post("/resolve", auth, async (req, res) => {
+  router.post("/resolve", auth, limit, async (req, res) => {
     const { url } = ResolveBody.parse(req.body);
     const link = parseBmsLink(url);
     if (!link) {
@@ -98,7 +101,7 @@ export function editorRoutes({ config, pages }: Deps & { pages: PageLoader }) {
     }
   });
 
-  router.post("/preview", auth, async (req, res) => {
+  router.post("/preview", auth, limit, async (req, res) => {
     const spec = WatchSpec.parse(req.body);
     const targets = planTargets([{ id: "preview", spec }], {
       base: config.BMS_BASE,

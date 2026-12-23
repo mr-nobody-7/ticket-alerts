@@ -13,5 +13,9 @@ export function serveWeb(directory: string) {
     res.sendFile(file, { root });
   });
   router.use(express.static(root));
+  router.get(/.*/, (_req, res, next) => {
+    if (!existsSync(join(root, "404.html"))) return next();
+    res.status(404).sendFile("404.html", { root });
+  });
   return router;
 }
