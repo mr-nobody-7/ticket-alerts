@@ -12,6 +12,8 @@ const Env = z.object({
     .enum(["true", "false"])
     .default("false")
     .transform((v) => v === "true"),
+  // Sign-up closes by itself at this many accounts.
+  MAX_USERS: z.coerce.number().int().min(1).default(10),
   BMS_BASE: z.url().default("https://in.bookmyshow.com"),
   // "fetch" is for the fake site in tests; the real site rejects it.
   FETCH_MODE: z.enum(["impit", "fetch"]).default("impit"),

@@ -21,7 +21,7 @@ independent audit nor a penetration test.
 
 - Keep the app behind one reverse proxy and leave `HOST` at `127.0.0.1`. The rate limits trust the
   client address that proxy reports.
-- Leave `ALLOW_SIGNUP=false` once your people have accounts.
+- Leave `ALLOW_SIGNUP=false` once your people have accounts. While it is open, `MAX_USERS` caps the number.
 - Run `pnpm audit` before each release.
 
 To report a problem, see [SECURITY.md](../SECURITY.md).
