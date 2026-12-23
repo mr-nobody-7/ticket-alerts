@@ -24,6 +24,11 @@ const Env = z.object({
     .transform((v) => v === "true"),
   // Warn the owner after this many failures of one page in a row.
   FAIL_ALERT_AFTER: z.coerce.number().int().min(1).default(5),
+  NTFY_SERVER: z.url().default("https://ntfy.sh"),
+  // Browser push keys. Without them browser alerts are switched off.
+  VAPID_PUBLIC_KEY: z.string().optional(),
+  VAPID_PRIVATE_KEY: z.string().optional(),
+  VAPID_SUBJECT: z.string().default("mailto:admin@example.com"),
   // Optional. Without both, password-reset links go to the server log.
   BREVO_API_KEY: z.string().optional(),
   MAIL_FROM: z.email().optional(),

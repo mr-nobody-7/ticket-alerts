@@ -1,0 +1,94 @@
+// Sends a stored alert to the user's phone (ntfy) and browsers (Web Push), and records which
+// channels accepted it.
+import type { Alert, PrismaClient, PushSubscription } from "@prisma/client";
+import webpush from "web-push";
+import type { Config } from "../config.js";
+
+export type SendPush = (subscription: PushSubscription, payload: string) => Promise<void>;
+
+/** Null when no VAPID keys are configured: browser alerts are then switched off. */
+export function createPushSender(config: Config): SendPush | null {
+  const { VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT } = config;
+  if (!VAPID_PUBLIC_KEY || !VAPID_PRIVATE_KEY) return null;
+  const vapidDetails = {
+    subject: VAPID_SUBJECT,
+    publicKey: VAPID_PUBLIC_KEY,
+    privateKey: VAPID_PRIVATE_KEY,
+  };
+  return async ({ endpoint, p256dh, auth }, payload) => {
+    await webpush.sendNotification({ endpoint, keys: { p256dh, auth } }, payload, {
+      vapidDetails,
+      TTL: 3600,
+      urgency: "high",
+      timeout: 10_000,
+    });
+  };
+}
+
+async function sendNtfy(server: string, topic: string, alert: Alert) {
+  const res = await fetch(server, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      topic,
+      title: alert.title,
+      message: alert.body,
+      // 5 can ring through Do Not Disturb; health warnings are quieter.
+      priority: alert.kind === "health" ? 3 : 5,
+      ...(alert.url && {
+        click: alert.url,
+        actions: [{ action: "view", label: "Book now", url: alert.url }],
+      }),
+    }),
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!res.ok) throw new Error(`ntfy answered HTTP ${res.status}`);
+}
+
+export function createDeliver(
+  db: PrismaClient,
+  config: Config,
+  sendPush = createPushSender(config),
+) {
+  return async (alert: Alert) => {
+    const user = await db.user.findUnique({
+      where: { id: alert.userId },
+      include: { pushSubscriptions: true },
+    });
+    if (!user) return;
+    const delivered: string[] = [];
+
+    if (user.ntfyTopic) {
+      try {
+        await sendNtfy(config.NTFY_SERVER, user.ntfyTopic, alert);
+        delivered.push("ntfy");
+      } catch (error) {
+        console.error("ntfy delivery failed:", error);
+      }
+    }
+
+    if (sendPush && user.pushSubscriptions.length > 0) {
+      const payload = JSON.stringify({ title: alert.title, body: alert.body, url: alert.url });
+      const results = await Promise.all(
+        user.pushSubscriptions.map(async (subscription) => {
+          try {
+            await sendPush(subscription, payload);
+            return true;
+          } catch (error) {
+            const status = (error as { statusCode?: number }).statusCode;
+            // The browser dropped this subscription; it will never work again.
+            if (status === 404 || status === 410)
+              await db.pushSubscription.deleteMany({ where: { id: subscription.id } });
+            else console.error("Web Push delivery failed:", error);
+            return false;
+          }
+        }),
+      );
+      if (results.some(Boolean)) delivered.push("push");
+    }
+
+    const channels = delivered.join(",");
+    await db.alert.update({ where: { id: alert.id }, data: { delivered: channels } });
+    return channels;
+  };
+}

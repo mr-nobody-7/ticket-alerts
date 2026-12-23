@@ -4,7 +4,8 @@ import { createApp } from "./app.js";
 import { loadConfig } from "./config.js";
 import { createDb } from "./db.js";
 import { createPageLoader } from "./pages.js";
-import { createNotify, type Deliver } from "./worker/notify.js";
+import { createDeliver } from "./worker/deliver.js";
+import { createNotify } from "./worker/notify.js";
 import { createProcessor } from "./worker/process.js";
 import { createScheduler } from "./worker/scheduler.js";
 
@@ -13,8 +14,7 @@ const config = loadConfig(process.env);
 const db = createDb(config.DATABASE_URL);
 const pages = createPageLoader(config);
 
-// Phone and browser delivery are added with the notifier.
-const deliver: Deliver = async () => {};
+const deliver = createDeliver(db, config);
 
 const scheduler = createScheduler({
   db,
@@ -25,7 +25,8 @@ const scheduler = createScheduler({
   failAlertAfter: config.FAIL_ALERT_AFTER,
 });
 
-createApp({ config, db, pages, checkNow: scheduler.checkNow }).listen(config.PORT, () => {
+const { checkNow, nextDueAt } = scheduler;
+createApp({ config, db, pages, checkNow, nextDueAt }).listen(config.PORT, () => {
   console.log(`API listening on http://localhost:${config.PORT}`);
   if (config.RUN_WORKER) scheduler.start();
 });

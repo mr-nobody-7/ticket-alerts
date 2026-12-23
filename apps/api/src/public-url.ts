@@ -31,12 +31,16 @@ export function isPrivateAddress(address: string): boolean {
   return blocked.check(address, isIP(address) === 6 ? "ipv6" : "ipv4");
 }
 
+export async function isPrivateHost(hostname: string): Promise<boolean> {
+  const host = hostname.replace(/^\[|\]$/g, "");
+  const addresses = isIP(host) ? [{ address: host }] : await lookup(host, { all: true });
+  return addresses.some((a) => isPrivateAddress(a.address));
+}
+
 async function assertPublic(url: URL) {
   if (url.protocol !== "http:" && url.protocol !== "https:")
     throw new FetchError("Only web addresses can be watched");
-  const host = url.hostname.replace(/^\[|\]$/g, "");
-  const addresses = isIP(host) ? [{ address: host }] : await lookup(host, { all: true });
-  if (addresses.some((a) => isPrivateAddress(a.address)))
+  if (await isPrivateHost(url.hostname))
     throw new FetchError("That address is on a private network");
 }
 
