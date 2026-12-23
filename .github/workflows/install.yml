@@ -1,0 +1,44 @@
+# Runs the server install for real on a throwaway Ubuntu machine: first install, update, rollback.
+name: install
+on:
+  pull_request:
+    paths: ["deploy/**", ".github/workflows/install.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  install:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Pack two releases
+        run: |
+          for tag in v0.0.1 v0.0.2; do
+            mkdir -p "/tmp/releases/$tag"
+            deploy/bundle.sh "/tmp/releases/$tag/ticket-alerts-$tag.tar.gz"
+            (cd "/tmp/releases/$tag" && sha256sum ./*.tar.gz >SHA256SUMS)
+          done
+      - name: First install
+        run: sudo RELEASE_URL=file:///tmp/releases/v0.0.1 DOMAIN=localhost bash deploy/install.sh v0.0.1
+      - name: The app answers, with its pages
+        run: |
+          curl -fsS http://127.0.0.1:3000/api/health
+          curl -fsS http://127.0.0.1:3000/ | grep -q "Hear it the minute"
+          curl -fsS http://127.0.0.1:3000/login >/dev/null
+      - name: Update
+        run: sudo RELEASE_URL=file:///tmp/releases/v0.0.2 bash deploy/install.sh v0.0.2
+      - name: Roll back
+        run: |
+          sudo bash deploy/install.sh --rollback
+          test "$(basename "$(readlink -f /opt/ticket-alerts/current)")" = v0.0.1
+          curl -fsS http://127.0.0.1:3000/api/health
+      - name: Logs
+        if: failure()
+        run: sudo journalctl -u ticket-alerts -u caddy -n 100 --no-pager

@@ -59,6 +59,8 @@ first_run() {
     "https://dl.cloudsmith.io/public/caddy/stable/deb/debian any-version main"
   apt-get update
   apt-get install -y nodejs postgresql-16 caddy
+  # Some images install PostgreSQL without starting it.
+  systemctl enable --now postgresql
   local arch=x64
   [[ $(uname -m) == aarch64 ]] && arch=arm64
   curl -fsSL -o /usr/local/bin/pnpm \
