@@ -6,6 +6,8 @@ import type { SendResetMail } from "./auth/mail.js";
 import { authRoutes } from "./auth/routes.js";
 import type { Config } from "./config.js";
 import { errorHandler } from "./errors.js";
+import { createPageLoader, type PageLoader } from "./pages.js";
+import { editorRoutes } from "./routes/editor.js";
 import { watchRoutes } from "./routes/watches.js";
 
 export type Deps = {
@@ -13,6 +15,8 @@ export type Deps = {
   db: PrismaClient;
   /** Replaced in tests; the real one is built from config. */
   sendResetMail?: SendResetMail;
+  /** Shared with the worker, so both stay inside one load budget. */
+  pages?: PageLoader;
   /** Makes a watch's pages due now. Provided by the worker. */
   checkNow?: (watchId: string) => void;
 };
@@ -33,6 +37,7 @@ export function createApp(deps: Deps) {
 
   app.use("/api/auth", authRoutes(deps));
   app.use("/api/watches", watchRoutes(deps));
+  app.use("/api", editorRoutes({ ...deps, pages: deps.pages ?? createPageLoader(deps.config) }));
 
   app.use("/api", (_req, res) => {
     res.status(404).json({ error: "Not found" });

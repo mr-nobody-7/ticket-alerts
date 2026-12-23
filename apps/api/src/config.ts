@@ -13,6 +13,10 @@ const Env = z.object({
     .default("false")
     .transform((v) => v === "true"),
   BMS_BASE: z.url().default("https://in.bookmyshow.com"),
+  // "fetch" is for the fake site in tests; the real site rejects it.
+  FETCH_MODE: z.enum(["impit", "fetch"]).default("impit"),
+  // All page loads together, whoever asked for them.
+  MAX_LOADS_PER_MIN: z.coerce.number().int().min(1).max(12).default(12),
   // Optional. Without both, password-reset links go to the server log.
   BREVO_API_KEY: z.string().optional(),
   MAIL_FROM: z.email().optional(),

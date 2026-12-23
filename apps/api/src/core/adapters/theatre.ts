@@ -1,11 +1,18 @@
 // Theatre page: every movie, format and showtime at one theatre on one date.
+import type { Movie, Theatre } from "@ta/shared";
 import type { PageResult, Show } from "../types.js";
 import { clockTime, isoDate, type J, queryData, readState, text } from "./page-data.js";
+
+export type TheatrePageResult = PageResult & {
+  theatre: Pick<Theatre, "code" | "name">;
+  /** Movies showing on the served date, with their languages and formats. */
+  movies: Movie[];
+};
 
 export function parseTheatrePage(
   html: string,
   page: { url: string; requestedDate: string },
-): PageResult {
+): TheatrePageResult {
   const data = queryData(readState(html), "venueShowtimesFunctionalApi", "getShowtimesByVenue");
   const details: J = data.showDetailsTransformed ?? {};
   const servedDate = details.Date ? isoDate(details.Date) : page.requestedDate;
@@ -14,8 +21,25 @@ export function parseTheatrePage(
   for (const d of data.ShowDatesArray ?? []) dates[isoDate(d.DateCode)] = !d.isDisabled;
 
   const shows: Show[] = [];
+  const movies: Movie[] = [];
   for (const event of details.Event ?? []) {
+    const movie: Movie = {
+      title: text(event.EventTitle),
+      group: text(event.EventGroup),
+      eventCode: "",
+      slug: "",
+      formats: [],
+    };
+    movies.push(movie);
     for (const child of event.ChildEvents ?? []) {
+      movie.group ||= text(child.EventGroup);
+      movie.eventCode ||= text(child.EventCode);
+      movie.slug ||= text(child.EventUrl);
+      movie.formats.push({
+        eventCode: text(child.EventCode),
+        language: text(child.EventLanguage),
+        format: text(child.EventDimension),
+      });
       for (const st of child.ShowTimes ?? []) {
         const date = st.ShowDateCode ? isoDate(st.ShowDateCode) : servedDate;
         shows.push({
@@ -39,5 +63,9 @@ export function parseTheatrePage(
       }
     }
   }
-  return { requestedDate: page.requestedDate, servedDate, dates, shows };
+  const theatre = {
+    code: text(details.Venues?.VenueCode),
+    name: text(details.Venues?.VenueName),
+  };
+  return { requestedDate: page.requestedDate, servedDate, dates, shows, theatre, movies };
 }
