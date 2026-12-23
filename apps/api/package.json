@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "postinstall": "prisma generate",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
     "@prisma/adapter-pg": "6.19.3",
@@ -14,6 +15,7 @@
   },
   "devDependencies": {
     "@types/node": "24.19.5",
-    "prisma": "6.19.3"
+    "prisma": "6.19.3",
+    "vitest": "3.2.7"
   }
 }
