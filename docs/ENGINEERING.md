@@ -538,6 +538,7 @@ jobs:
         options: --health-cmd pg_isready --health-interval 5s --health-retries 10
     env:
       DATABASE_URL: postgresql://ta:ta@localhost:5432/ta_test
+      JWT_SECRET: ci-secret-ci-secret-ci-secret-ci-secret
     steps:
       - uses: actions/checkout@v7
       # pnpm comes first: setup-node needs it to find the cache. Version: package.json.
@@ -555,6 +556,7 @@ jobs:
         env: { PGHOST: localhost, PGUSER: ta, PGPASSWORD: ta }
       - run: pnpm --filter api exec prisma migrate diff --from-migrations prisma/migrations --to-schema-datamodel prisma/schema.prisma --shadow-database-url postgresql://ta:ta@localhost:5432/ta_shadow --exit-code
       - run: pnpm test
+      - run: pnpm build
 ```
 
 The `migrate diff --exit-code` step fails the build if someone edits `schema.prisma` without creating a migration.
