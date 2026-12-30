@@ -18,7 +18,7 @@
     "demo": "pnpm --filter @ta/shared build && pnpm --filter web build && pnpm --filter api demo"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.11",
+    "@biomejs/biome": "2.6.12",
     "typescript": "5.8.3"
   }
 }
